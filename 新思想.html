@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>新思想练习题</title>
+  <style>
+    /* ================= 设计令牌与主题变量 ================= */
+    :root {
+      --bg-page: #F5F6F8;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F0F2F5;
+      --bg-hover: #F8F9FA;
+      --text-primary: #1A1D21;
+      --text-secondary: #5C6672;
+      --text-muted: #8C95A1;
+      --border-color: #E5E7EB;
+      --primary: #286449;
+      --primary-hover: #184931;
+      --primary-soft: rgba(40, 100, 73, 0.08);
+      --primary-border: rgba(40, 100, 73, 0.25);
+      --success: #10B981;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --info: #3B82F6;
+      --info-soft: rgba(59, 130, 246, 0.12);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.1);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0F1419;
+      --bg-card: #19212A;
+      --bg-subtle: #222C38;
+      --bg-hover: #26313E;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --border-color: #2A3544;
+      --primary: #398365;
+      --primary-hover: #529778;
+      --primary-soft: rgba(57, 131, 101, 0.15);
+      --primary-border: rgba(57, 131, 101, 0.35);
+      --success: #34D399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --warning: #FBBF24;
+      --warning-soft: rgba(251, 191, 36, 0.15);
+      --info: #60A5FA;
+      --info-soft: rgba(96, 165, 250, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ================= 基础重置 ================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background-color var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    input {
+      font-family: inherit;
+      outline: none;
+      color: var(--text-primary);
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= 顶部导航栏 ================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #163e30);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 2px 8px rgba(40, 100, 73, 0.28);
+    }
+
+    .nav-search {
+      flex: 1;
+      max-width: 380px;
+      position: relative;
+    }
+
+    .nav-search input {
+      width: 100%;
+      height: 38px;
+      padding: 0 36px 0 38px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      font-size: 14px;
+      transition: all var(--transition);
+    }
+
+    .nav-search input:focus {
+      background: var(--bg-card);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .nav-search .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .nav-search .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-search .clear-search:hover {
+      background: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+    }
+
+    .icon-btn:hover {
+      background: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    /* ================= 主容器 ================= */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* ================= 首页仪表盘 ================= */
+    .hero-card {
+      background: linear-gradient(135deg, #30684f 0%, #123b32 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(21, 60, 48, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .hero-title h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .hero-title p {
+      font-size: 14px;
+      opacity: 0.88;
+    }
+
+    .hero-reset-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-reset-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .stat-item {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      backdrop-filter: blur(6px);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: var(--primary);
+    }
+
+    /* ================= 六大模式网格 ================= */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .mode-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition);
+      text-align: left;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .mode-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mode-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .mode-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .mode-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .mode-actions-inline {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .mini-pill {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .mini-pill:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ================= 章节专练网格 ================= */
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .chapter-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chapter-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .chapter-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    .chapter-name {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 42px;
+    }
+
+    .chapter-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--bg-subtle);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    /* ================= 刷题视图 ================= */
+    .quiz-toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .back-btn:hover {
+      background: var(--border-color);
+    }
+
+    .session-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .exam-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+    }
+
+    .toggle-chip.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+      font-weight: 600;
+    }
+
+    .toggle-chip.fav-active {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    /* ================= 题目卡片 ================= */
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .question-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-type-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .q-type-single {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .q-type-multi {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .q-chapter-badge {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .q-counter {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q-counter span {
+      color: var(--primary);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .q-stem {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.65;
+      margin-bottom: 24px;
+      color: var(--text-primary);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: left;
+      width: 100%;
+    }
+
+    .option-item:hover:not(.disabled) {
+      border-color: var(--primary-border);
+      background: var(--bg-hover);
+    }
+
+    .option-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-item.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .option-item.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .option-item.missed {
+      border-color: var(--warning);
+      background: var(--warning-soft);
+      border-style: dashed;
+    }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-item.selected .option-key {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .option-item.correct .option-key {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .option-item.wrong .option-key {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .option-item.missed .option-key {
+      background: var(--warning);
+      color: #fff;
+    }
+
+    .option-text {
+      font-size: 15px;
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .option-status-tag {
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .multi-submit-wrap {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 11px 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(40, 100, 73, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--border-color);
+    }
+
+    .answer-feedback {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .answer-feedback.is-correct {
+      border-left-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .answer-feedback.is-wrong {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .feedback-text {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .quiz-footer {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .shortcut-hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ================= 答题卡侧边栏 / 抽屉 ================= */
+    .sheet-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 76px;
+      max-height: calc(100vh - 96px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .sheet-legend {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-dot i {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .sheet-num {
+      height: 36px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1.5px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sheet-num:hover {
+      border-color: var(--primary-border);
+    }
+
+    .sheet-num.current {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .sheet-num.correct {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .sheet-num.wrong {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .sheet-num.answered {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .mobile-sheet-btn {
+      display: none;
+    }
+
+    /* ================= 模拟考试成绩单 ================= */
+    .result-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 36px 24px;
+      text-align: center;
+      max-width: 640px;
+      margin: 20px auto;
+      box-shadow: var(--shadow-md);
+    }
+
+    .score-circle {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-soft);
+      border: 6px solid var(--primary);
+    }
+
+    .score-circle.pass {
+      background: var(--success-soft);
+      border-color: var(--success);
+    }
+
+    .score-num {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-total {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .result-stat-box {
+      background: var(--bg-subtle);
+      padding: 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .result-stat-box .label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .result-stat-box .val {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= 搜索结果面板 ================= */
+    .search-results-view {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-item {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-highlight {
+      background: rgba(245, 158, 11, 0.28);
+      color: inherit;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    /* ================= 弹窗与轻提示 ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1E293B;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= 响应式适配 ================= */
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+      .modes-grid { grid-template-columns: repeat(2, 1fr); }
+      .chapters-grid { grid-template-columns: repeat(2, 1fr); }
+      .quiz-layout { grid-template-columns: 1fr; }
+      .sheet-panel {
+        display: none;
+        position: fixed;
+        inset: 0;
+        top: 0;
+        max-height: 100vh;
+        border-radius: 0;
+        z-index: 90;
+      }
+      .sheet-panel.open-mobile {
+        display: flex;
+      }
+      .mobile-sheet-btn {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .brand span { display: none; }
+      .hero-card { padding: 20px; }
+      .hero-title h1 { font-size: 20px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .modes-grid { grid-template-columns: 1fr; }
+      .chapters-grid { grid-template-columns: 1fr; }
+      .question-card { padding: 20px 16px; }
+      .q-stem { font-size: 16px; }
+      .shortcut-hint { display: none; }
+      .result-stats { grid-template-columns: 1fr; }
+    }
+
+    .shelf,.filters{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .book{display:grid;place-items:center;width:70px;height:91px;border-radius:4px 9px 9px 4px;background:linear-gradient(90deg,#c7af79 3%,#faedcd 6%,#e0c895 11%,#f6e8c4 13%);color:#284c3b;box-shadow:0 4px 0 #b6aa90,0 9px 16px #102f2980;font:700 18px serif;letter-spacing:3px;writing-mode:vertical-rl}
+    .shelf{flex:1;min-width:220px}
+    .hero-title{flex:1}
+    .hero-top{align-items:center}
+    .filters{padding:18px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;margin-bottom:24px;gap:10px}
+    .filters select{max-width:100%;min-width:0;background:var(--bg-subtle);color:inherit;border:0;border-radius:9px;padding:10px;font-size:14px}
+    #chapterPick{width:195px}
+    .filters button,.shelf button{padding:10px 15px;font-size:14px;border-radius:10px}
+    .shelf button{background:#fff5da;color:#204836;margin-top:12px;font-weight:600}
+    .filters small{color:var(--text-secondary)}
+    #paper{display:none}
+    @media(max-width:600px){.hero-top{gap:12px}.hero-reset-btn{padding:5px 8px;font-size:12px}.stats-grid .stat-item:first-child{grid-column:span 2}.filters select{flex:auto}.filters button{flex:1}.filters small{width:100%}}
+    @media print{body>*:not(#paper){display:none!important}body,#paper{display:block!important;background:white;color:black}#paper article{break-inside:avoid;margin:18px 0}#paper h2{break-before:page}}
+  </style>
+</head>
+<body>
+  <section id="paper"></section>
+  <!-- ================= 顶部导航栏 ================= -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand" onclick="handleBackFromQuiz()" title="返回首页">
+        <div class="brand-icon">新</div>
+        <span>个人学习图书馆</span>
+      </div>
+
+      <div class="nav-search">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="globalSearchInput" placeholder="搜索题干或选项关键词..." autocomplete="off">
+        <button class="clear-search hidden" id="clearSearchBtn" onclick="clearSearch()" title="清除搜索">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="切换深色/浅色模式">
+          <svg id="themeIconSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ================= 视图1：首页仪表盘 ================= -->
+    <section id="homeView">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="shelf"><div class="book" aria-hidden="true">新思想</div><div class="hero-title">
+            <h1>新思想练习题</h1>
+            <p>导论与第一至十七章 · 练习记录保存在当前浏览器</p><button id="resume" onclick="resumePractice()">开始练习 →</button></div>
+          </div>
+          <button class="hero-reset-btn" onclick="confirmResetAll()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            重置所有记录
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-label">题库总题数</div>
+            <div class="stat-value" id="statTotal">181</div>
+            <div class="stat-sub" id="statTypeSplit">单选112 · 多选69</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">已刷题数</div>
+            <div class="stat-value" id="statDone">0</div>
+            <div class="stat-sub" id="statProgress">进度 0%</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">总正确率</div>
+            <div class="stat-value" id="statAccuracy">0%</div>
+            <div class="stat-sub" id="statCorrectCount">答对 0 题</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">错题本</div>
+            <div class="stat-value" id="statWrong">0</div>
+            <div class="stat-sub">自动收录错题</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">我的收藏</div>
+            <div class="stat-value" id="statFav">0</div>
+            <div class="stat-sub">重点星标题目</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filters" onchange="updateCount()">
+        <b>自选练习</b>
+        <select id="chapterPick" aria-label="章节"><option value="">全部章节</option></select>
+        <select id="typePick" aria-label="题型"><option value="">全部题型</option><option value="single">单选题</option><option value="multi">多选题</option></select>
+        <select id="statePick" aria-label="范围"><option value="all">全部题目</option><option value="new">未做题</option><option value="wrong">错题</option><option value="fav">收藏</option><option value="mastered">已掌握</option></select>
+        <select id="sizePick" aria-label="每组题量"><option value="181">全部题量</option><option value="10">随机 10 题</option><option value="20">随机 20 题</option><option value="50">随机 50 题</option></select>
+        <button class="btn-primary" onclick="customSet(false)" id="setCount"></button>
+        <button class="btn-secondary" onclick="customSet(true)">导出试卷</button>
+        <small>连续答对两次后自动移出错题本。导出时可在打印窗口选择保存为 PDF，答案另起一页。</small>
+      </div>
+      <div class="section-header">
+        <div class="section-title">刷题模式</div>
+      </div>
+
+      <div class="modes-grid">
+        <div class="mode-card" onclick="startMode('seq')">
+          <div class="mode-head">
+            <div class="mode-icon" style="background: rgba(40,100,73,0.1); color: var(--primary);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </div>
+            <span class="mode-badge">181 题</span>
+          </div>
+          <div class="mode-name">顺序刷题</div>
+          <div class="mode-desc">按章节顺序系统练习全部 181 道题目，夯实每一章基础知识点。</div>
+        </div>
+
+        <div class="mode-card" onclick="scrollToChapters()">
+          <div class="mode-head">
+            <div class="mode-icon" style="background: rgba(59,130,246,0.12); color: var(--info);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            </div>
+            <span class="mode-badge">18 章节</span>
+          </div>
+          <div class="mode-name">章节专练</div>
+          <div class="mode-desc">按导论及第一至十七章分块突破，实时查看各章完成度与正确率。</div>
+        </div>
+
+        <div class="mode-card" onclick="startMode('random')">
+          <div class="mode-head">
+            <div class="mode-icon" style="background: rgba(16,185,129,0.12); color: var(--success);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            </div>
+            <span class="mode-badge">随机打乱</span>
+          </div>
+          <div class="mode-name">随机刷题</div>
+          <div class="mode-desc">打乱全部题目顺序进行乱序抽测，打破惯性记忆，检验真实掌握度。</div>
+        </div>
+
+        <div class="mode-card" onclick="startMode('recite')">
+          <div class="mode-head">
+            <div class="mode-icon" style="background: rgba(245,158,11,0.12); color: var(--warning);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <span class="mode-badge">高效速记</span>
+          </div>
+          <div class="mode-name">背题模式</div>
+          <div class="mode-desc">直接高亮展示正确答案，适合考前快速浏览、突击记忆高频考点。</div>
+        </div>
+
+        <div class="mode-card" onclick="startMode('exam')">
+          <div class="mode-head">
+            <div class="mode-icon" style="background: rgba(139,92,246,0.12); color: #8B5CF6;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <span class="mode-badge">100分 · 45分钟</span>
+          </div>
+          <div class="mode-name">模拟考试</div>
+          <div class="mode-desc">随机抽取 30 单选 + 20 多选（每题2分），限时倒计时，交卷自动判分。</div>
+        </div>
+
+        <div class="mode-card">
+          <div class="mode-head">
+            <div class="mode-icon" style="background: rgba(239,68,68,0.12); color: var(--danger);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <span class="mode-badge" id="wrongFavBadge">错题0 · 收藏0</span>
+          </div>
+          <div class="mode-name">错题本 & 我的收藏</div>
+          <div class="mode-desc">针对薄弱环节反复攻克，支持错题移出与星标重点回顾。</div>
+          <div class="mode-actions-inline">
+            <button class="mini-pill" onclick="startMode('wrong')">进入错题本</button>
+            <button class="mini-pill" onclick="startMode('fav')">我的收藏</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header" id="chaptersSection">
+        <div class="section-title">章节专练（共 18 章）</div>
+      </div>
+
+      <div class="chapters-grid" id="chaptersGrid"></div>
+    </section>
+
+    <!-- ================= 视图2：快速搜题结果 ================= -->
+    <section id="searchView" class="hidden">
+      <div class="quiz-toolbar">
+        <div class="toolbar-left">
+          <button class="back-btn" onclick="clearSearch()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+            返回
+          </button>
+          <span class="session-title" id="searchCountTitle">搜索结果</span>
+        </div>
+      </div>
+      <div class="search-results-view" id="searchResultsList"></div>
+    </section>
+
+    <!-- ================= 视图3：刷题 / 考试界面 ================= -->
+    <section id="quizView" class="hidden">
+      <div class="quiz-toolbar">
+        <div class="toolbar-left">
+          <button class="back-btn" onclick="handleBackFromQuiz()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+            首页
+          </button>
+          <span class="session-title" id="quizSessionTitle">顺序刷题</span>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="exam-timer hidden" id="examTimerBox">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="examTimerText">45:00</span>
+          </div>
+
+          <button class="toggle-chip" id="reciteToggleBtn" onclick="toggleReciteInQuiz()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>背题</span>
+          </button>
+
+          <button class="toggle-chip" id="autoNextToggleBtn" onclick="toggleAutoNext()">
+            <span>答对自动下一题</span>
+          </button>
+
+          <button class="toggle-chip" id="favToggleBtn" onclick="toggleCurrentFav()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>收藏</span>
+          </button>
+
+          <button class="toggle-chip" id="clearSessionBtn" onclick="confirmClearSession()">
+            <span>重做本组</span>
+          </button>
+
+          <button class="btn-primary hidden" id="submitExamBtn" style="padding: 6px 14px; font-size: 13px;" onclick="confirmSubmitExam()">
+            交卷
+          </button>
+        </div>
+      </div>
+
+      <div class="quiz-layout">
+        <!-- 左侧题目卡片 -->
+        <div class="question-card">
+          <div class="q-header">
+            <div class="q-badges">
+              <span class="q-type-badge q-type-single" id="qTypeBadge">单选题</span>
+              <span class="q-chapter-badge" id="qChapterBadge">导论</span>
+            </div>
+            <div class="q-counter">
+              <span id="qCurrentNum">1</span> / <strong id="qTotalNum">181</strong>
+            </div>
+          </div>
+
+          <div class="q-stem" id="qStemText"></div>
+
+          <div class="options-list" id="optionsList"></div>
+
+          <div class="multi-submit-wrap hidden" id="multiSubmitWrap">
+            <button class="btn-primary" id="multiSubmitBtn" onclick="submitMultiAnswer()">确认提交</button>
+          </div>
+
+          <button class="mini-pill" id="peek" onclick="peekAnswer()">查看答案 · 加入错题本</button><div class="answer-feedback hidden" id="answerFeedback">
+            <div class="feedback-text" id="feedbackText"></div>
+            <button class="btn-secondary hidden" id="removeWrongBtn" style="padding: 6px 12px; font-size: 12px;" onclick="removeCurrentFromWrong()">移出错题本</button>
+          </div>
+
+          <div class="quiz-footer">
+            <button class="btn-secondary" id="prevBtn" onclick="prevQuestion()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+              上一题
+            </button>
+
+            <button class="btn-secondary mobile-sheet-btn" onclick="toggleMobileSheet(true)">
+              答题卡
+            </button>
+
+            <button class="btn-primary" id="nextBtn" onclick="nextQuestion()">
+              下一题
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="shortcut-hint">
+            PC 快捷键：A/B/C/D 或 1/2/3/4 选答案 · R 查看答案 · Enter 提交/下一题 · ← / → 切换题目
+          </div>
+        </div>
+
+        <!-- 右侧答题卡 -->
+        <aside class="sheet-panel" id="sheetPanel">
+          <div class="sheet-header">
+            <span class="sheet-title">答题卡</span>
+            <button class="btn-secondary mobile-sheet-btn" style="padding: 4px 10px; font-size: 12px;" onclick="toggleMobileSheet(false)">关闭</button>
+          </div>
+          <div class="sheet-legend">
+            <span class="legend-dot"><i style="background: var(--primary);"></i>当前</span>
+            <span class="legend-dot"><i style="background: var(--success);"></i>答对</span>
+            <span class="legend-dot"><i style="background: var(--danger);"></i>答错</span>
+            <span class="legend-dot"><i style="background: var(--bg-subtle); border: 1px solid var(--border-color);"></i>未做</span>
+          </div>
+          <div class="sheet-grid" id="sheetGrid"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= 视图4：模拟考试成绩单 ================= -->
+    <section id="resultView" class="hidden">
+      <div class="result-card">
+        <div class="score-circle" id="scoreCircle">
+          <div class="score-num" id="resultScore">0</div>
+          <div class="score-total">满分 100 分</div>
+        </div>
+        <h2 id="resultHeadline" style="margin-bottom: 6px;">模拟考试完成</h2>
+        <p id="resultSubtext" style="color: var(--text-secondary); font-size: 14px;"></p>
+
+        <div class="result-stats">
+          <div class="result-stat-box">
+            <div class="label">单选题（30题）</div>
+            <div class="val" id="resSingle">0 / 30</div>
+          </div>
+          <div class="result-stat-box">
+            <div class="label">多选题（20题）</div>
+            <div class="val" id="resMulti">0 / 20</div>
+          </div>
+          <div class="result-stat-box">
+            <div class="label">考试用时</div>
+            <div class="val" id="resTime">00:00</div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn-primary" onclick="reviewExam('wrong')">只看错题</button>
+          <button class="btn-secondary" onclick="reviewExam('all')">查看全部解析</button>
+          <button class="btn-secondary" onclick="goHome()">返回首页</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 自定义确认弹窗 ================= -->
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal-box">
+      <div class="modal-title" id="modalTitle">确认操作</div>
+      <div class="modal-desc" id="modalDesc">确定要执行此操作吗？</div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn-primary" id="modalConfirmBtn">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 轻提示 ================= -->
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    /* =========================================================================
+       1. 完整 181 道题库数据（18个章节：112道单选 + 69道多选）
+       ========================================================================= */
+    const CHAPTERS = [
+      { id: 0, tag: "导论", name: "导论" },
+      { id: 1, tag: "第一章", name: "新时代坚持和发展中国特色社会主义" },
+      { id: 2, tag: "第二章", name: "以中国式现代化全面推进中华民族伟大复兴" },
+      { id: 3, tag: "第三章", name: "坚持党的全面领导" },
+      { id: 4, tag: "第四章", name: "坚持以人民为中心" },
+      { id: 5, tag: "第五章", name: "全面深化改革" },
+      { id: 6, tag: "第六章", name: "推动高质量发展" },
+      { id: 7, tag: "第七章", name: "社会主义现代化建设的教育、科技、人才战略" },
+      { id: 8, tag: "第八章", name: "发展全过程人民民主" },
+      { id: 9, tag: "第九章", name: "全面依法治国" },
+      { id: 10, tag: "第十章", name: "建设社会主义文化强国" },
+      { id: 11, tag: "第十一章", name: "以保障和改善民生为重点加强社会建设" },
+      { id: 12, tag: "第十二章", name: "建设社会主义生态文明" },
+      { id: 13, tag: "第十三章", name: "维护和塑造国家安全" },
+      { id: 14, tag: "第十四章", name: "建设巩固国防和强大人民军队" },
+      { id: 15, tag: "第十五章", name: "坚持“一国两制”和推进祖国统一" },
+      { id: 16, tag: "第十六章", name: "中国特色大国外交和推动构建人类命运共同体" },
+      { id: 17, tag: "第十七章", name: "全面从严治党" }
+    ];
+
+    const RAW_QUESTIONS = [
+      // === 导论 ===
+      { ch: 0, type: "single", q: "（  ）是改革开放以来我们党全部理论和实践的鲜明主题。", opts: ["贯彻新发展理念", "坚持和发展中国特色社会主义", "改革开放", "以经济建设为中心"], ans: "B" },
+      { ch: 0, type: "single", q: "中国特色社会主义最本质的特征是（   ）。", opts: ["人民共同富裕", "人民当家作主", "中国共产党领导", "社会主义现代化"], ans: "C" },
+      { ch: 0, type: "single", q: "坚持和发展中国特色社会主义，总任务是（   ）。", opts: ["完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化", "建设中国特色社会主义法治体系、建设社会主义法治国家", "实现社会主义现代化和中华民族伟大复兴，在全面建成小康社会的基础上，分两步走在本世纪中叶建成富强民主文明和谐美丽的社会主义现代化强国", "建设一支听党指挥、能打胜仗、作风优良的人民军队，把人民军队建设成为世界一流军队"], ans: "C" },
+      { ch: 0, type: "single", q: "全面深化改革的总目标是（   ）。", opts: ["坚定道路自信、理论自信、制度自信、文化自信", "完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化", "建设中国特色社会主义法治体系、建设社会主义法治国家", "坚持和发展中国特色社会主义"], ans: "B" },
+      { ch: 0, type: "single", q: "世界未有之大变局正在加速演变。（  ）仍然是时代主题，但是不稳定不确定性更加突出。", opts: ["发展与共享", "和平与融合", "和平与发展", "开放与包容"], ans: "C" },
+      { ch: 0, type: "single", q: "中国特色社会主义的战略布局是（  ）。", opts: ["“十个明确”", "“十四个坚持”", "“四个全面”", "“五位一体”"], ans: "C" },
+      { ch: 0, type: "single", q: "中国特色社会主义的总体布局是（   ）。", opts: ["“三位一体”", "“四位一体”", "“五位一体”", "“六位一体”"], ans: "C" },
+      { ch: 0, type: "multi", q: "习近平新时代中国特色社会主义思想创立的时代背景是（ ）。", opts: ["世界百年未有之大变局加速演进", "新时代中国正处于中华民族伟大复兴的关键时期", "我国经济高速度发展", "中国成为世界领导角色"], ans: "AB" },
+      { ch: 0, type: "multi", q: "习近平新时代中国特色社会主义思想回答了（ ）重大时代课题。", opts: ["新时代坚持和发展什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义", "建设什么样的社会主义现代化强国、怎样建设社会主义现代化强国", "建设什么样的长期执政的马克思主义政党、怎样建设长期执政的马克思主义政党", "建设什么美好的世界、怎样建设美好世界"], ans: "ABC" },
+      { ch: 0, type: "multi", q: "坚持把马克思主义基本原理同（   ）相结合，用马克思主义观察时代、把握时代、引领时代，继续发展当代中国马克思主义、21世纪马克思主义。", opts: ["中国具体实际相结合", "中华优秀传统文化", "中国精神", "民族特色"], ans: "AB" },
+      { ch: 0, type: "multi", q: "中国特色社会主义事业总体布局是“五位一体”、战略布局是“四个全面”，强调坚定（   ）。", opts: ["道路自信", "理论自信", "制度自信", "文化自信"], ans: "ABCD" },
+
+      // === 第一章 ===
+      { ch: 1, type: "single", q: "（ ）宣布，中国特色社会主义进入了新时代，这是我国发展新的历史方位。", opts: ["党的十八大", "党的二十大", "党的十七大", "党的十九大"], ans: "D" },
+      { ch: 1, type: "single", q: "习近平总书记在十九大报告中指出，中国特色社会主义进入新时代，我国社会主要矛盾（ ）。", opts: ["已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾", "仍然是无产阶级同资产阶级之间的矛盾", "官僚资本同民族资本之间的矛盾", "是人民日益增长的物质文化需要同落后的社会生产之间的矛盾。"], ans: "A" },
+      { ch: 1, type: "single", q: "（ ）是坚持和发展中国特色社会主义的行动指南。", opts: ["党的基本路线", "党的基本理论", "党的基本方略", "党的基本政策"], ans: "B" },
+      { ch: 1, type: "single", q: "中国共产党为什么能，中国特色社会主义为什么好，归根到底是（ ）。", opts: ["马克思主义行，是中国化时代化的马克思主义行", "中国共产党能", "中国特色社会主义好", "靠坚持四项基本原则，不犯错误"], ans: "A" },
+      { ch: 1, type: "single", q: "（ ）是当代中国发展进步的根本制度保障，具有明显制度优势。", opts: ["中国特色社会主义制度", "中国特色社会主义经济制度", "中国特色社会主义理论体系", "中国特色社会主义道路"], ans: "A" },
+      { ch: 1, type: "multi", q: "改革开放以来，我们取得一切成绩和进步的根本原因，就是（ ）。", opts: ["开辟了中国特色社会主义道路", "形成了中国特色社会主义理论体系", "确立了中国特色社会主义制度", "发展了中国特色社会主义文化。"], ans: "ABCD" },
+      { ch: 1, type: "multi", q: "中国特色社会主义制度的根本制度有（  ）。", opts: ["党的领导制度", "人民代表大会制度", "马克思主义指导制度", "基层群众自治制度"], ans: "ABC" },
+      { ch: 1, type: "multi", q: "我国社会主要矛盾的变化（   ）。", opts: ["没有改变我们对我国社会主义所处历史阶段的判断", "我国仍处于并将长期处于社会主义初级阶段的基本国情没有变", "我国是世界最大发展中国家的国际地位没有变", "以上都正确"], ans: "ABCD" },
+      { ch: 1, type: "multi", q: "中国特色社会主义文化，（   ）。", opts: ["是激励全党全国各族人民奋勇前进的强大精神力量", "它源自于5000多年文明历史的中华优秀传统文化", "熔铸于党领导人民在革命、建设、改革中创造的革命文化和社会主义先进文化", "植根于中国特色社会主义伟大实践"], ans: "ABCD" },
+
+      // === 第二章 ===
+      { ch: 2, type: "single", q: "一百年来，中国共产党团结带领中国人民进行的一切奋斗、一切牺牲、一切创造，归结起来就是一个主题（ ）。", opts: ["建立新中国", "追求共同富裕", "实现中华民族伟大复兴", "实现人民对美好生活的向往"], ans: "C" },
+      { ch: 2, type: "single", q: "中国梦归根到底是（  ），必须紧紧依靠人民来实现，必须不断为人民造福。", opts: ["国家的梦", "人民的梦", "民族的梦", "世界的梦"], ans: "B" },
+      { ch: 2, type: "single", q: "实现中国梦必须走中国道路，这就是（   ）。", opts: ["中华民族大团结之路", "社会发展之路", "人民民主专政之路", "中国特色社会主义道路"], ans: "D" },
+      { ch: 2, type: "single", q: "实现中国梦必须凝聚中国力量，这就是（   ）。", opts: ["各族人民大团结的力量", "中国共产党的领导力量", "中高速增长的经济力量", "保障有力的军事力量"], ans: "A" },
+      { ch: 2, type: "single", q: "从全面建设社会主义现代化国家进程的阶段安排看来，到2035年，我国将（  ）。", opts: ["全面建成小康社会", "实现中华民族伟大复兴的中国梦", "把我国建设成为富强美丽文明和谐的社会现代化强国。", "基本实现社会主义现代化"], ans: "D" },
+      { ch: 2, type: "single", q: "2021年7月1日，习近平在天安门城楼上庄严宣告，经过全党全国各族人民持续奋斗，我们实现了（   ）。", opts: ["第一个百年奋斗目标", "社会主义现代化国家", "社会主义现代化强国", "中华民族伟大复兴"], ans: "A" },
+      { ch: 2, type: "multi", q: "党的二十大指出，新时代新征程中国共产党的中心任务，就是（ ）。", opts: ["团结带领全国各族人民全面建成社会主义现代化强国", "实现第二个百年奋斗目标", "以中国式现代化全面推进中华民族伟大复兴。", "贯彻新发展理念，促进高质量发展"], ans: "ABC" },
+      { ch: 2, type: "multi", q: "中国梦的科学内涵是（ ）。", opts: ["国家富强", "社会和谐", "民族振兴", "人民幸福"], ans: "ACD" },
+      { ch: 2, type: "multi", q: "我们确立了“两个一百年”奋斗目标，就是（  ）。", opts: ["到2020年实现国内生产总值和城乡居民人均收入比2010年翻一番，全面建成小康社会", "到本世纪中叶建成富强民主文明和谐美丽的社会主义现代化国家，实现中华民族伟大复兴", "到2035年，基本建成社会主义现代化国家", "到2025年，实现工业强国目标"], ans: "AB" },
+      { ch: 2, type: "multi", q: "党的十九大报告中提出全面建设社会主义现代化国家的进程分两个阶段来安排（   ）。", opts: ["第一阶段，从2017年到2037年在全面建成小康社会的基础上，再奋斗15年，基本实现社会主义现代化", "第二个阶段，从2037年到本世纪中叶在基本实现现代化的基础上，再奋斗15年，把我国建成富强民主文明和谐美丽的社会主义现代化强国", "第一个阶段，从2020年到2035年，在全面建成小康社会的基础上，再奋斗15年，基本实现社会主义现代化", "第二个阶段，从2035年到本世纪中叶，在基本实现现代化的基础上，再奋斗15年，把我国建成富强民主文明和谐美丽的社会主义现代化强国"], ans: "CD" },
+
+      // === 第三章 ===
+      { ch: 3, type: "single", q: "（  ）是党的领导的最高原则，是党保持团结统一和强大战斗力的关键所在。", opts: ["民主集中制", "党中央集中统一领导", "群众路线", "实事求是"], ans: "B" },
+      { ch: 3, type: "single", q: "中国共产党是以（   ）为根本组织原则和领导制度。", opts: ["群众路线", "民主集中制", "党章", "政治纪律"], ans: "B" },
+      { ch: 3, type: "single", q: "党的领导制度是我国的（   ）制度。", opts: ["根本制度", "重要制度", "基本制度", "政策策略"], ans: "A" },
+      { ch: 3, type: "single", q: "中国共产党的性质决定了党的宗旨是（  ）。", opts: ["立党为公、执政为民", "以人为本、执政为民", "全心全意为人民服务", "为实现共产主义而奋斗"], ans: "C" },
+      { ch: 3, type: "single", q: "历史和现实证明，（   ）就没有中国特色社会主义的产生与发展。", opts: ["没有中国共产党的指导", "没有中国共产党的组织", "没有中国共产党的领导", "没有中国共产党的监督"], ans: "C" },
+      { ch: 3, type: "single", q: "（   ）是中国特色社会主义最本质的特征。", opts: ["以经济建设为中心", "以人为本", "“五位一体总体布局”", "中国共产党的领导"], ans: "D" },
+      { ch: 3, type: "single", q: "面对新时代新挑战新要求，（  ）就是战胜艰难险阻，不断取得胜利的制胜法宝。", opts: ["改进完善党的领导", "坚持和加强党的领导", "全面推进党的改革", "增加党员人数"], ans: "B" },
+      { ch: 3, type: "multi", q: "确保党始终总揽全局、协调各方，必须增强政治意识（  ），自觉维护党中央权威和集中统一领导，自觉在思想上政治上行动上同党中央保持高度一致。", opts: ["大局意识", "核心意识", "中心意识", "看齐意识"], ans: "ABD" },
+      { ch: 3, type: "multi", q: "坚持和完善党的领导，是（  ）。", opts: ["党和国家的根本所在、命脉所在", "全国各族人民的利益所在、幸福所在", "中国特色社会主义最本质的特征", "中国特色社会主义制度的最大优势"], ans: "ABCD" },
+      { ch: 3, type: "multi", q: "坚持和加强党的全面领导，使党的（   ）显著增强。", opts: ["政治领导力", "思想引领力", "群众组织力", "社会号召力"], ans: "ABCD" },
+
+      // === 第四章 ===
+      { ch: 4, type: "single", q: "（  ）是立党为公、执政为民的本质要求。", opts: ["贯彻新发展理念", "实现高质量发展", "为民造福", "政治立场"], ans: "C" },
+      { ch: 4, type: "single", q: "（  ）是新时代坚持和发展中国特色社会主义的根本立场，是贯穿党治国理政全部活动的一条红线。", opts: ["把马克思主义基本原理与中国实际相结合", "坚持以人民为中心", "坚持和发展中国特色社会主义", "“五位一体”总体布局"], ans: "B" },
+      { ch: 4, type: "single", q: "（  ）是党的工作的最高裁决者和最终评判者。", opts: ["实践", "人民", "国务院", "党中央"], ans: "B" },
+      { ch: 4, type: "single", q: "我们党讲宗旨，讲了很多话，但说到底还是（ ）这句话。", opts: ["以人民为中心", "为人民服务", "坚持人民主体地位", "群众路线是根本工作路线"], ans: "B" },
+      { ch: 4, type: "single", q: "（  ）是社会主义的本质要求，是中国式现代化的重要特征。", opts: ["共同富裕", "社会和谐", "人民主体地位", "解决社会主要矛盾"], ans: "A" },
+      { ch: 4, type: "single", q: "党执政后的最大危险是（  ）。", opts: ["消极腐败", "改革出问题", "没有坚持公有制的主体地位", "脱离群众"], ans: "D" },
+      { ch: 4, type: "single", q: "我们党的最大政治优势是（   ）。", opts: ["党领导一切", "走中国特色社会主义道路", "人多力量大", "密切联系群众"], ans: "D" },
+      { ch: 4, type: "multi", q: "对“江山就是人民、人民就是江山”的理解是（  ）。", opts: ["闪耀着历史唯物主义的真理光芒", "充分说明我国国体政体的人民性", "人民是我们党的生命之根、执政之基、力量之源", "这是由我们党的性质、宗旨决定的"], ans: "ABCD" },
+      { ch: 4, type: "multi", q: "坚持人民立场，就要做到（   ）。", opts: ["与人民风雨同舟、生死与共", "始终牢记党的初心和使命", "始终保持党同人民群众的血肉联系", "坚持以人民为中心的执政理念"], ans: "ABCD" },
+      { ch: 4, type: "multi", q: "坚持以人民为中心的发展思想，要（  ）。", opts: ["坚持和贯彻党的群众路线", "把以人民为中心的发展思想切实贯穿到党和国家事业各方面", "推动全体人民共同富裕取得更为明显的实质性进展。", "总结、概括人民群众实践中形成的新鲜经验"], ans: "ABCD" },
+      { ch: 4, type: "multi", q: "以人民为中心的发展思想，不是高高在上的宣传口号，绝对不能只停留在口头上，要全方位贯穿于经济社会发展的各个环节，体现在人民群众（ ）的扎实提升上。", opts: ["使命感", "获得感", "幸福感", "安全感"], ans: "BCD" },
+
+      // === 第五章 ===
+      { ch: 5, type: "single", q: "全面深化改革的总目标是（    ）。", opts: ["推进国家治理体系和治理能力现代化", "完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化", "进一步解放思想、发展社会生产力", "赋予社会主义新的生机活力，推进国家治理体系和治理能力现代化"], ans: "B" },
+      { ch: 5, type: "single", q: "党的十九大提出，到（  ）“各方面制度更加完善，国家治理体系和治理能力现代化基本实现”。", opts: ["2035年", "2030年", "2025年", "2020年"], ans: "A" },
+      { ch: 5, type: "single", q: "（   ）作出了全面深化改革的决定。", opts: ["党的十八大", "党的十八届三中全会", "党的十九大", "党的十九届六中全会"], ans: "B" },
+      { ch: 5, type: "single", q: "推进改革的目的是要不断推进我国社会主义制度（   ），赋予社会主义新的生机活力。", opts: ["自我完善和发展", "现实性和实效性", "人民性和整体性", "整体推进和全面发展"], ans: "A" },
+      { ch: 5, type: "multi", q: "改革开放是（  ）。", opts: ["决定当代中国命运的关键一招", "坚持和发展中国特色社会主义的必由之路", "党和人民大踏步赶上时代的重要法宝", "完成新时代目标任务的必然要求"], ans: "ABCD" },
+      { ch: 5, type: "multi", q: "党的十一届三中全会来，我国创造了（  ）两大奇迹,极大地改变了中国的面貌。", opts: ["经济快速发展", "社会长期稳定", "民族团结", "“新四大发明”"], ans: "AB" },
+      { ch: 5, type: "multi", q: "全面深化改革开放，必须（    ）。", opts: ["勇于破除一切不合时宜的观念，深入贯彻新理念新思想新战略", "勇于打破部门利益、行业利益、本位思想，服从国家整体利益", "勇于破除根本制度、基本制度障碍，构建系统完备、科学规范、运行有效的制度体系", "勇于破解我国开放型经济体制建设中的突出问题，积极适应经济全球化新趋势。"], ans: "ABD" },
+      { ch: 5, type: "multi", q: "改革开放是有方向、有立场、有原则的，必须（    ）。", opts: ["有利于进一步解放思想、进一步解放和发展社会生产力", "坚持以人民为中心，促进社会公平正义、增进人民福祉", "坚持和改善党的全面领导、坚持和完善中国特色社会主义制度", "推进我国社会主义制度自我完善和发展，赋予社会主义新的生机活力"], ans: "ABCD" },
+
+      // === 第六章 ===
+      { ch: 6, type: "single", q: "（  ）是实现高质量发展的指导原则。", opts: ["新发展阶段", "新发展方位", "新发展理念", "供给侧改革"], ans: "C" },
+      { ch: 6, type: "single", q: "（ ）是引领发展的第一动力。", opts: ["劳动力", "资本", "科技", "创新"], ans: "D" },
+      { ch: 6, type: "single", q: "我们乘势而上开启全面建设社会主义现代化国家新征程、向第二个百年奋斗目标进军，这标志着我国进入了一个（  ）。", opts: ["新发展时期", "新发展方位", "新发展阶段", "新发展格局"], ans: "C" },
+      { ch: 6, type: "single", q: "（  ）的发展理念，相互贯通、相互促进，是具有内在联系的集合体，要统一贯彻，不能顾此失彼，也不能相互替代。", opts: ["改革、和谐、绿色、开放、共享", "创新、协调、和谐、开放、共赢", "创新、和谐、绿色、开放、发展", "创新、协调、绿色、开放、共享"], ans: "D" },
+      { ch: 6, type: "single", q: "（  ）是根据我国发展阶段、环境、条件变化提出来的，是重塑我国国际合作和竞争新优势的战略抉择。", opts: ["新发展理念", "新发展格局", "新发展阶段", "新发展时期"], ans: "B" },
+      { ch: 6, type: "single", q: "（ ）是化解我国经济发展面临困难和矛盾的重大举措。", opts: ["供给侧结构性改革", "健全民主法制", "社会公平正义", "人民主体地位"], ans: "A" },
+      { ch: 6, type: "single", q: "我国经济已由高速增长阶段转向（ ），正处在转变发展方式、优化经济结构、转换增长动力的攻关期。", opts: ["高质量发展阶段", "中高速阶段", "低速阶段", "高水平发展阶段"], ans: "A" },
+      { ch: 6, type: "multi", q: "新发展阶段是（ ）。", opts: ["我国社会主义初级阶段历史进程中的一个重要阶段", "中国共产党带领人民迎来从站起来、富起来到强起来历史性跨越的新阶段", "全面建设社会主义现代化国家、向第二个百年奋斗目标进军的重要阶段。", "决胜全面小康社会的阶段"], ans: "ABCD" },
+      { ch: 6, type: "multi", q: "全面地理解和把握新发展理念，（  ）。", opts: ["要从根本宗旨上把握新发展理念，坚持以人民为中心的发展思想", "要从问题导向上把握新发展理念，切实解决发展不平衡不充分问题", "要从忧患意识上把握新发展理念，下好先手棋，打好主动仗", "新发展理念是引领我国发展全局深刻变革的科学指引"], ans: "ABCD" },
+      { ch: 6, type: "multi", q: "高质量发展的重大战略意义是（  ）。", opts: ["高质量发展为全面建设社会主义现代化国家提供更为坚实的物质基础。", "高质量发展是不断满足人民对美好生活需要的重要保证。", "高质量发展是维护国家长治久安的必然要求。", "以上都对"], ans: "ABCD" },
+      { ch: 6, type: "multi", q: "社会主义基本经济制度包括（  ）。", opts: ["公有制为主体、多种所有制经济共同发展", "按劳分配为主体、多种分配方式并存", "社会主义市场经济体制", "人民代表大会制度"], ans: "ABC" },
+
+      // === 第七章 ===
+      { ch: 7, type: "single", q: "必须坚持（   ）是第一生产力。", opts: ["人才", "资源", "科技", "环境"], ans: "C" },
+      { ch: 7, type: "single", q: "（ ）是发展第一动力。", opts: ["科技", "人才", "创新", "党的领导"], ans: "C" },
+      { ch: 7, type: "single", q: "（  ）是民族振兴、社会进步的基石。", opts: ["科技", "教育", "共同富裕", "人才"], ans: "B" },
+      { ch: 7, type: "single", q: "（  ）是国家强盛之基、安全之要。", opts: ["科技自立自强", "人才引进", "共同富裕", "改革开放"], ans: "A" },
+      { ch: 7, type: "single", q: "（  ）是我们攀登世界科技高峰的必由之路。", opts: ["自主创新", "脱贫攻坚", "守正创新", "信息技术"], ans: "A" },
+      { ch: 7, type: "single", q: "必须坚持教育优先发展，把（  ）作为教育的根本任务，办好人民满意的教育。", opts: ["立德树人", "社会实践", "创新拔尖", "专业技术"], ans: "A" },
+      { ch: 7, type: "single", q: "（  ）是科技创新的源头。我国面临的很多“卡脖子”技术问题，根子是基础理论研究跟不上。", opts: ["应用研究", "国家实验室", "经济特区", "基础研究"], ans: "D" },
+      { ch: 7, type: "multi", q: "全面建设社会主义现代化国家，（   ）。", opts: ["教育是根本", "科技是关键", "人才是基础", "改革是保证"], ans: "ABC" },
+      { ch: 7, type: "multi", q: "实施（  ）是增强综合国力、满足人民群众美好生活需要的必然要求，是建设教育强国、科技强国、人才强国的重大举措。", opts: ["科教兴国战略", "人才强国战略", "创新驱动发展战略", "“四个全面战略”"], ans: "ABC" },
+      { ch: 7, type: "multi", q: "建设教育强国是（   ）。", opts: ["全面建成社会主义现代化强国的战略先导", "是实现高水平科技自立自强的重要支撑", "是以中国式现代化全面推进中华民族伟大复兴的基础工程", "必须把教育事业放在优先发展的战略位置"], ans: "ABCD" },
+      { ch: 7, type: "multi", q: "落实立德树人根本任务，必须着力解决好（  ）的问题，这是教育的根本问题，也是（  ）的核心课题。", opts: ["培养什么人", "怎样培养人", "为谁培养人", "建设教育强国"], ans: "ABCD" },
+
+      // === 第八章 ===
+      { ch: 8, type: "single", q: "（  ）是人民当家作主和依法治国的根本保证。", opts: ["人民民主", "党的领导", "宪法", "全过程民主"], ans: "B" },
+      { ch: 8, type: "single", q: "人民当家作主是社会主义民主政治的本质特征，（    ）是党领导人民治理国家的基本方式。", opts: ["依法治国", "坚持系统观念", "全过程民主", "民主集中制"], ans: "A" },
+      { ch: 8, type: "single", q: "（  ）是党克敌制胜、执政兴国的重要法宝，是团结海内外全体中华儿女实现中华民族伟大复兴的重要法宝。", opts: ["协商民主", "统一战线", "全过程人民民主", "实现中华民族伟大复兴"], ans: "B" },
+      { ch: 8, type: "single", q: "社会主义民主的实质是（   ）。", opts: ["民主集中制", "人民当家作主", "人民代表大会制度", "中华民族大团结"], ans: "B" },
+      { ch: 8, type: "single", q: "（   ）是社会主义的生命，没有民主就没有社会主义。", opts: ["人民民主", "人民当家作主", "以人民为中心", "坚持人民的主体地位"], ans: "A" },
+      { ch: 8, type: "single", q: "（   ）是中国发展全过程人民民主的根本保证。", opts: ["人民当家作主", "中国特色社会主义制度", "人民民主专政", "中国共产党的领导"], ans: "D" },
+      { ch: 8, type: "multi", q: "人民民主是社会主义的生命，没有民主（  ）。", opts: ["就没有社会主义", "就没有社会主义的现代化", "就没有中华民族伟大复兴", "以上都对"], ans: "ABCD" },
+      { ch: 8, type: "multi", q: "（   ）构成我国的基本政治制度。", opts: ["中国共产党领导的多党合作和政治协商制度", "民族区域自治制度", "基层群众自治制度", "人民代表大会制度"], ans: "ABC" },
+      { ch: 8, type: "multi", q: "我国基层民主有多种多样的形式，如（   ）。", opts: ["以村民委员会为组织形态的农村村民自治", "以社区居民委员会为组织形态的城市居民自治", "以职工代表大会为组织依托的企事业单位职工自治", "以上都对"], ans: "ABCD" },
+      { ch: 8, type: "multi", q: "全过程人民民主实现了（    ）。", opts: ["过程民主和成果民主相统一", "程序民主和实质民主相统一", "直接民主和间接民主相统一", "人民民主和国家意志相统一"], ans: "ABCD" },
+
+      // === 第九章 ===
+      { ch: 9, type: "single", q: "（  ）是党领导人民治理国家的基本方式。", opts: ["以人民为中心", "绿色发展", "依法治国", "人民当家作主"], ans: "C" },
+      { ch: 9, type: "single", q: "（   ）是中国特色社会主义法治体系的根本制度基础，是全面推进依法治国的根本制度保障。", opts: ["中国特色社会主义制度", "党的领导", "马克思主义指导", "以德治国"], ans: "A" },
+      { ch: 9, type: "single", q: "（  ）是推进全面依法治国的根本保证。", opts: ["党的领导", "人民当家作主", "社会和谐稳定", "经济社会发展"], ans: "A" },
+      { ch: 9, type: "single", q: "全面依法治国的总目标是（   ）。", opts: ["建设中国特色社会主义法治体系", "建设中国特色社会主义法治体系，建设社会主义法治国家", "建设社会主义法治国家", "有法可依、有法必依、违法必究、执法必严"], ans: "B" },
+      { ch: 9, type: "single", q: "（    ）是司法的灵魂和生命。", opts: ["公平正义", "民主法治", "诚信友善", "社会和谐"], ans: "A" },
+      { ch: 9, type: "single", q: "（   ）是国家根本法，是党和人民意志的集中体现，是国家各种制度和法律法规的总依据。", opts: ["法律总纲", "民法典", "宪法", "诉讼法"], ans: "C" },
+      { ch: 9, type: "single", q: "我们讲坚持依宪治国、依宪执政，就包括坚持宪法确定的（  ）地位不动摇。", opts: ["人民当家作主", "中国共产党领导", "社会主义法治国家", "宪法权威"], ans: "B" },
+      { ch: 9, type: "multi", q: "全面依法治国是（   ）。", opts: ["国家治理的一场深刻革命，关系党执政兴国，关系人民幸福安康", "完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化的重要方面", "坚持和发展中国特色社会主义的本质要求和重要保障", "“四个全面”战略布局之一"], ans: "ABCD" },
+      { ch: 9, type: "multi", q: "中国特色社会主义法治道路的核心要义是（    ）。", opts: ["坚持党的领导", "坚持中国特色社会主义制度", "贯彻中国特色社会主义法治理论", "坚持社会主义根本制度"], ans: "ABC" },
+      { ch: 9, type: "multi", q: "坚持依宪治国、依宪执政，就必须（    ）。", opts: ["坚持宪法确定的中国共产党领导地位不动摇", "坚持宪法确定的人民民主专政的国体和人民代表大会的政体不动摇", "坚持走“宪政”道路不动摇", "学习西方“三权鼎立”制度"], ans: "AB" },
+      { ch: 9, type: "multi", q: "准确把握全面推进依法治国重点任务，着力推进（   ）。", opts: ["科学立法", "严格执法", "公正司法", "全民守法"], ans: "ABCD" },
+
+      // === 第十章 ===
+      { ch: 10, type: "single", q: "建设社会主义文化强国、推动社会主义文化繁荣兴盛，关键在于（ ）。", opts: ["坚定中国特色社会主义文化自信", "高质量发展", "提高综合国力", "贯彻新发展理念"], ans: "A" },
+      { ch: 10, type: "single", q: "坚持马克思主义在意识形态领域指导地位的制度是中国特色社会主义制度体系的一项（  ）。", opts: ["基本制度", "根本制度", "重要制度", "基本政策"], ans: "B" },
+      { ch: 10, type: "single", q: "建设社会主义文化强国，必须培养高度的（   ）。", opts: ["文化自觉", "文化自信", "文化创造活力", "文化软实力"], ans: "B" },
+      { ch: 10, type: "single", q: "（   ）是当代中国文化发展的灵魂。", opts: ["社会主义", "马克思主义", "中国特色社会主义", "中华优秀传统文化"], ans: "B" },
+      { ch: 10, type: "single", q: "（   ）是中华文明的智慧结晶和精华所在，是中华民族的根和魂，是我们在世界文化激荡中站稳脚跟的根基。", opts: ["中华优秀传统文化", "社会主义先进文化", "革命文化", "中国特色社会主义文化"], ans: "A" },
+      { ch: 10, type: "multi", q: "坚定中国特色社会主义文化自信的底气来自（   ）。", opts: ["中华优秀传统文化，这是我们坚定文化自信的深厚基础", "马克思主义指导下形成的革命文化和社会主义先进文化。这是我们坚定文化自信的根本所在", "中国特色社会主义的伟大实践。这是我们坚定文化自信的不竭源泉", "世界各国文明的交流互鉴"], ans: "ABC" },
+      { ch: 10, type: "multi", q: "坚持马克思主义在意识形态领域指导地位的根本制度，必须（ ）。", opts: ["牢牢掌握党对意识形态工作领导权", "坚持以立为本、立破并举，提高政治自觉，把意识形态阵地建设和管理工作摆在重要位置", "全面落实意识形态工作责任制，压紧压实做好意识形态工作的政治责任。", "要切实把坚持以马克思主义为指导体现到理论武装、舆论引导、思想道德建设、文化文艺等各方面"], ans: "ABCD" },
+      { ch: 10, type: "multi", q: "100多年前，中国共产党的先驱们创建了中国共产党，形成了（   ）的伟大建党精神。", opts: ["坚持真理、坚守理想", "践行初心、担当使命", "不怕牺牲、英勇斗争", "对党忠诚、不负人民"], ans: "ABCD" },
+      { ch: 10, type: "multi", q: "社会主义核心价值观涉及国家、社会、公民三个层面的价值要求，具体表达为（   ）。", opts: ["富强、民主、文明、和谐", "自由、民族、公正、法治", "爱国、敬业、诚信、友善", "自由、平等、公正、法治"], ans: "ACD" },
+
+      // === 第十一章 ===
+      { ch: 11, type: "single", q: "（   ）是我们坚持立党为公、执政为民的本质要求。", opts: ["增进民生福祉", "建立强大的国防", "全面依法治国", "思想政治教育"], ans: "A" },
+      { ch: 11, type: "single", q: "（  ）是我们一切工作的出发点和落脚点。", opts: ["构建新发展格局", "让老百姓过上好日子", "促进高质量发展", "问题导向"], ans: "B" },
+      { ch: 11, type: "single", q: "民生是人民幸福之基、社会和谐之本。带领人民群众创造幸福生活，要顺应人民群众对美好生活的向往，坚持（   ）的发展思想，以（   ）为重点，发展各项社会事业。", opts: ["以经济建设为中心；优先发展教育事业", "以人为本；提高就业质量和人民收入水平", "以人民为中心；保障和改善民生", "以社会和谐为中心；加强社会保障体系建设"], ans: "C" },
+      { ch: 11, type: "single", q: "（  ）是政府联系群众的最终一公里。", opts: ["乡村人民政府", "居委会", "基层党支部", "城乡社区"], ans: "D" },
+      { ch: 11, type: "single", q: "（  ）是最大的民生工程、民心工程、根基工程，是社会稳定的重要保障。", opts: ["生产", "共同富裕", "就业", "生活水平"], ans: "C" },
+      { ch: 11, type: "multi", q: "增进民生福祉是（      ）。", opts: ["坚持立党为公、执政为民的本质要求", "社会主义生产的根本目的", "全面建设社会主义现代化国家的应有之义", "社会主义和资本主义的根本区别之一"], ans: "ABCD" },
+      { ch: 11, type: "multi", q: "社会保障体系主要涉及（  ）等方面。", opts: ["社会保险", "社会救助", "社会福利", "社会优抚"], ans: "ABCD" },
+      { ch: 11, type: "multi", q: "保障和改善民生的工作思路是（    ）。", opts: ["坚守底线", "突出重点", "完善制度", "引导预期"], ans: "ABCD" },
+      { ch: 11, type: "multi", q: "加强和创新社会治理，改进社会治理方式，要坚持（     ）。", opts: ["系统治理", "依法治理", "综合治理", "源头治理"], ans: "ABCD" },
+
+      // === 第十二章 ===
+      { ch: 12, type: "single", q: "（  ）提出：“要像保护眼睛一样保护生态环境，像对待生命一样对待生态环境。”", opts: ["邓小平", "江泽民", "胡锦涛", "习近平"], ans: "D" },
+      { ch: 12, type: "single", q: "（     ）是工业文明发展到一定阶段的产物。", opts: ["农业文明", "中华文明", "生态文明", "文明交流"], ans: "C" },
+      { ch: 12, type: "single", q: "“天地与我并生，而万物与我为一”的“天人合一”思想，代表着我们祖先对处理（  ）的关系的重要认识。", opts: ["天与地", "人与自然", "人与社会", "人与人"], ans: "B" },
+      { ch: 12, type: "single", q: "习近平指出：“（   ）是最公平的公共产品，是最普惠的民生福祉。”", opts: ["一带一路", "法律面前人人平等", "良好的生态环境", "按劳分配"], ans: "C" },
+      { ch: 12, type: "single", q: "（  ）是全面建设社会主义现代化国家的重要目标，也是满足人民日益增长的优美生态环境需要的必然要求。", opts: ["依法治国", "建设美丽中国", "共同富裕", "建设文化强国"], ans: "B" },
+      { ch: 12, type: "single", q: "人因自然而生，人与自然是一种（    ）。", opts: ["利用关系", "共生关系", "敌对关系", "生存关系"], ans: "B" },
+      { ch: 12, type: "multi", q: "绿水青山是（    ）。", opts: ["自然财富", "生态财富", "社会财富", "经济财富"], ans: "ABCD" },
+      { ch: 12, type: "multi", q: "生态文明建设是（   ）。", opts: ["重大的经济问题", "关系党的使命宗旨的重大政治问题", "关系民生福祉的重大社会问题", "“五位一体”总体布局之一"], ans: "ABCD" },
+      { ch: 12, type: "multi", q: "在整个发展过程中，我们都要坚持（  ）的方针，要像保护眼睛一样保护生态环境。", opts: ["节约优先", "发展为主", "保护优先", "自然恢复为主"], ans: "ACD" },
+      { ch: 12, type: "multi", q: "绿水青山就是金山银山，阐述了（  ）的关系。", opts: ["社会和谐", "经济发展", "生态环境保护", "人类生存"], ans: "BC" },
+
+      // === 第十三章 ===
+      { ch: 13, type: "single", q: "总体国家安全观以（  ）为宗旨，坚持国家安全一切为了人民。", opts: ["人民安全", "政治安全", "国内安全", "国际安全"], ans: "A" },
+      { ch: 13, type: "single", q: "（   ）是应对国家安全形势新变化新趋势的战略选择，是全面贯彻落实总体国家安全观的重大举措。", opts: ["统筹稳定和发展", "构建新发展格局", "构建新安全格局", "建立强大的军队"], ans: "C" },
+      { ch: 13, type: "single", q: "（  ）是人民幸福安康的基本要求，是安邦定国的重要基石。", opts: ["国家富强", "人民富裕", "社会稳定", "国家安全"], ans: "D" },
+      { ch: 13, type: "single", q: "国家安全工作，归根结底是保障（  ），为群众安居乐业提供坚强保障。有了安全感，获得感才有保障，幸福感才会持久。", opts: ["人民利益", "社会稳定", "经济发展", "领土完整"], ans: "A" },
+      { ch: 13, type: "single", q: "每年（  ）被确定为全民国家安全教育日。", opts: ["4月15日", "5月17日", "6月15日", "7月30日"], ans: "A" },
+      { ch: 13, type: "single", q: "走中国特色国家安全道路，努力开创国家安全工作新局面，是对总体国家安全观的贯彻落实，归根到底是为了确保（   ）进程不被迟滞甚至中断。", opts: ["社会主义现代化建设", "全体人民共同富裕", "中华民族伟大复兴", "经济社会发展"], ans: "C" },
+      { ch: 13, type: "single", q: "（  ）与人民群众切身利益关系最密切，是人民群众安全感的晴雨表，是社会安定的风向标。", opts: ["政治安全", "经济安全", "社会安全", "文化安全"], ans: "C" },
+      { ch: 13, type: "multi", q: "进入新时代，我国面临更为严峻复杂的国家安全形势，从外部环境来看，主要是（  ）。", opts: ["世界战略格局、全球治理体系、综合国力竞争进入深度变迁的历史进程", "气候变化、粮食安全、能源安全等全球性问题日趋尖锐复杂", "地区热点和局部冲突此起彼伏，国际局势变得更加复杂动荡", "和平与发展的时代主题面临严峻挑战"], ans: "ABCD" },
+      { ch: 13, type: "multi", q: "当前我国所面临的新形势新挑战是（  ）。", opts: ["正处于中华民族伟大复兴的关键时期", "处于从发展中大国迈向社会主义现代化强国的关键阶段", "中国式现代化越向前推进拓展", "一些敌视中国共产党领导和我国社会主义制度的势力处心积虑地破坏，我们面临的压力和阻力越大"], ans: "ABCD" },
+      { ch: 13, type: "multi", q: "总体国家安全观强调（   ）。", opts: ["做好国家安全工作的系统思维和方法，加强科学统筹", "维护国家安全要贯穿党和国家工作各方面全过程", "打总体战，形成汇聚党政军民学各战线各方面各层级的强大合力", "全社会全政府全体系全手段应对重大国家安全风险挑战"], ans: "ABCD" },
+
+      // === 第十四章 ===
+      { ch: 14, type: "single", q: "党的十八大以来，以习近平同志为核心的党中央围绕新时代（ ），深入进行理论探索和实践创造，形成习近平强军思想。", opts: ["坚持和发展什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义", "建设什么样的社会主义现代化强国、怎样建设社会主义现代化强国", "建设什么样的长期执政的马克思主义政党、怎样建设长期执政的马克思主义政党", "建设一支什么样的强大人民军队、怎样建设强大人民军队"], ans: "D" },
+      { ch: 14, type: "single", q: "习近平强军思想明确（  ）是人民军队建军之本、强军之魂。", opts: ["政治工作", "党对人民军队的绝对领导", "练兵备战", "先进科技"], ans: "B" },
+      { ch: 14, type: "single", q: "把（ ）作为唯一的根本的标准，是有效履行我军根本职能的内在要求，也是提高军队建设质量效益的客观需要。", opts: ["政治建军", "军事改革", "战斗力", "军事创新"], ans: "C" },
+      { ch: 14, type: "single", q: "在新时代的强军目标中，（  ）是核心。", opts: ["听党指挥", "能打胜仗", "作风优良", "全面建成世界一流军队"], ans: "B" },
+      { ch: 14, type: "single", q: "90多年来，人民军队之所以能够始终保持强大的凝聚力向心力战斗力，经受住各种考验，不断从胜利走向胜利，最根本的就是靠（   ）。", opts: ["一不怕苦，二不怕死", "中国共产党的坚强领导", "改革开放的成功", "发展先进科学技术"], ans: "B" },
+      { ch: 14, type: "single", q: "（  ）是人民军队的鲜明特色和政治优势，也是人民军队战无不胜、攻无不克的重要保证。", opts: ["能打胜仗", "军民情谊", "听党指挥", "作风优良"], ans: "D" },
+      { ch: 14, type: "single", q: "力争到二〇三五年（ ）国防和军队现代化，到本世纪中叶把人民军队（ ）世界一流军队。", opts: ["全面实现；基本建成", "全面实现；全面建成", "基本实现；基本建成", "基本实现；全面建成"], ans: "D" },
+      { ch: 14, type: "multi", q: "新时代人民军队使命任务是（   ）。", opts: ["为巩固中国共产党领导和我国社会主义制度提供战略支撑", "为捍卫国家主权、统一和领土完整提供战略支撑", "为维护我国海外利益提供战略支撑", "为促进世界和平与发展提供战略支撑"], ans: "ABCD" },
+      { ch: 14, type: "multi", q: "党在新时代的强军目标是建设一支（   ）的人民军队。", opts: ["听党指挥", "能打胜仗", "作风优良", "敢于创新"], ans: "ABC" },
+      { ch: 14, type: "multi", q: "我国国防和军队建设“新三步走”战略安排是（  ）。", opts: ["到2027年，实现建军一百年奋斗目标", "到2035年，基本实现国防和军队现代化", "到本世纪中叶，把人民军队全面建成世界一流军队", "到2050年，全面实现军事作战无人化、智能化"], ans: "ABC" },
+      { ch: 14, type: "multi", q: "对“强国必须强军，军强才能国安”的正确理解是（ ）。", opts: ["国无防不立，民无兵不安。没有一支强大的军队，就不可能有强大的祖国", "中国越发展壮大，遇到的阻力和压力就会越大，面临的风险就会越多", "面对严峻复杂的国家安全形势，必须对战争危险保持清醒头脑。", "能战方能止战，要实现中华民族伟大复兴，就必须把军队搞得更强大"], ans: "ABCD" },
+
+      // === 第十五章 ===
+      { ch: 15, type: "single", q: "“一国两制”的根本宗旨是（   ）。", opts: ["保持香港、澳门长期繁荣稳定", "解决台湾问题", "维护国家主权、安全、发展利益，保持香港、澳门长期繁荣稳定", "实现中华民族伟大复兴"], ans: "C" },
+      { ch: 15, type: "single", q: "（   ）是两岸关系的政治基础。", opts: ["继续推进两岸“三通”", "促进两岸人文交流", "协商解决两岸同胞关心的问题", "一个中国原则"], ans: "D" },
+      { ch: 15, type: "single", q: "“一国两制”是一个完整的概念。“一国”是实行“两制”的（ ），“两制”从属和派生于“一国”并统一于“一国”之内。", opts: ["目标和原则", "前提和基础", "方向和路径", "结果和目标"], ans: "B" },
+      { ch: 15, type: "single", q: "中央政府对特别行政区拥有（  ），这是特别行政区高度自治权的源头。", opts: ["自主选择权", "全面管治权", "高度管理权", "立法管治权"], ans: "B" },
+      { ch: 15, type: "single", q: "能够确保香港、澳门回归后长期繁荣稳定的最佳制度是（    ）。", opts: ["一国两制", "社会主义制度", "资本主义制度", "中西结合制度"], ans: "A" },
+      { ch: 15, type: "single", q: "两岸关系和平发展的最大障碍是（    ）。", opts: ["“台独”", "制度不同", "经济发展水平不同", "信仰不同"], ans: "A" },
+      { ch: 15, type: "multi", q: "在“一国两制”之下，作为直辖于中央人民政府的香港、澳门特别行政区，享有高度自治权，包括（   ）。", opts: ["行政管理权", "立法权", "独立的司法权和终审权", "外交权"], ans: "ABC" },
+      { ch: 15, type: "multi", q: "坚持和完善“一国两制”制度体系，要（  ）。", opts: ["加强依法治理相关制度和机制建设", "健全中央行使全面管治权的制度", "为落实爱国者治理提供制度保障", "要继续发展壮大爱国爱港爱澳力量，增强港澳同胞的爱国精神"], ans: "ABCD" },
+      { ch: 15, type: "multi", q: "面对香港局势动荡变化，党中央审时度势，采取哪些标本兼治的举措，推动香港局势实现由乱到治的重大转折。（  ）", opts: ["建立健全香港特别行政区维护国家安全的法律制度和执行机制", "完善香港特别行政区选举制度", "坚持以行政长官为核心的行政主导体制", "支持行政长官和特别行政区政府依法施政、积极作为"], ans: "ABCD" },
+      { ch: 15, type: "multi", q: "祖国完全统一一定要实现，也一定能够实现，因为（  ）。", opts: ["实现祖国完全统一是中华民族伟大复兴的必然要求，是不可阻挡的历史潮流", "台湾前途在于国家统一，台湾同胞福祉系于民族复兴", "国家统一是大势所趋、大义所在、民心所向，台湾问题因民族弱乱而产生，必将随着民族复兴而解决", "“台独”是历史逆流，是绝路，我们绝不为各种形式的“台独”分裂活动留下任何空间"], ans: "ABCD" },
+
+      // === 第十六章 ===
+      { ch: 16, type: "single", q: "坚持以（  ）为统领加强党对对外工作的集中统一领导。", opts: ["实现中华民族伟大复兴", "维护党中央权威", "政治纪律", "党中央"], ans: "B" },
+      { ch: 16, type: "single", q: "坚持以（  ）为底线维护国家主权、安全、发展利益。", opts: ["和平发展", "国土完整", "互惠互利", "国家核心利益"], ans: "D" },
+      { ch: 16, type: "single", q: "坚持以（  ）为宗旨推动构建人类命运共同体。", opts: ["中华民族伟大复兴", "维护世界和平、促进共同发展", "以共商共建共享", "维护党中央权威"], ans: "B" },
+      { ch: 16, type: "single", q: "（  ）是新时代中国外交的基本原则。", opts: ["互相尊重", "坚持走和平发展道路", "礼尚往来", "开放包容"], ans: "B" },
+      { ch: 16, type: "single", q: "构建人类命运共同体思想，核心是“建设持久和平、普遍安全、共同繁荣、（  ）的世界”。", opts: ["合作共赢、持续发展", "开放包容、合作共赢", "合作共赢、清洁美丽", "开放包容、清洁美丽"], ans: "D" },
+      { ch: 16, type: "single", q: "新型国际关系“新”在（    ）。", opts: ["经济发展", "合作共赢", "开放包容", "人类文明"], ans: "B" },
+      { ch: 16, type: "single", q: "（  ）是我国对外工作的出发点和落脚点，是中国外交的神圣使命。", opts: ["维护我国人民的利益", "维护世界人民的利益", "服务民族复兴", "维护国家主权、安全、发展利益"], ans: "D" },
+      { ch: 16, type: "multi", q: "坚持以（   ）为基础走和平发展道路。", opts: ["不冲突不对抗", "相互尊重", "人文交流", "合作共赢"], ans: "BD" },
+      { ch: 16, type: "multi", q: "运筹好大国关系，推动构建总体稳定、均衡发展的大国关系框架至关重要。大国之间相处，要（  ）。", opts: ["不冲突", "不对抗", "相互尊重", "合作共赢"], ans: "ABCD" },
+      { ch: 16, type: "multi", q: "和平与发展仍然是当今时代主题，（  ）成为不可阻挡的时代潮流。", opts: ["和平", "发展", "合作", "共赢"], ans: "ABCD" },
+
+      // === 第十七章 ===
+      { ch: 17, type: "single", q: "全面建设社会主义现代化国家、全面推进中华民族伟大复兴，关键在党，关键在（   ）。", opts: ["党中央", "高质量发展", "全面从严治党", "维护党中央权威"], ans: "C" },
+      { ch: 17, type: "single", q: "坚持党要管党、全面从严治党，以党的（  ）为统领。", opts: ["政治建设", "思想建设", "组织建设", "作风建设"], ans: "A" },
+      { ch: 17, type: "single", q: "经过不懈努力，党找到了（  ）这一跳出治乱兴衰历史周期率的第二个答案，确保党永远不变质、不变色、不变味。", opts: ["新发展理念", "自我革命", "自我完善", "总体国家安全观"], ans: "B" },
+      { ch: 17, type: "single", q: "（  ）是党的政治建设的首要任务。", opts: ["增强“四个意识”", "贯彻“四个全面”", "学习贯彻习近平新时代中国特色社会主义思想", "保证全党服从中央，维护党中央权威和集中统一领导"], ans: "D" },
+      { ch: 17, type: "single", q: "（   ）是党的基础性建设。", opts: ["政治建设", "思想建设", "制度建设", "作风建设"], ans: "B" },
+      { ch: 17, type: "single", q: "新中国成立以来，中国共产党人提出跳出历史周期率的两个答案是（  ）。", opts: ["自力更生；艰苦奋斗", "让人民来监督政府；自我革命", "实现四个现代化和实现中华民族伟大复兴", "以经济建设为中心；改革开放"], ans: "B" },
+      { ch: 17, type: "multi", q: "新形势下党执政面临的“四大考验”包括长期执政考验、（  ）。", opts: ["改革开放考验", "市场经济考验", "外部环境考验", "管党治党考验"], ans: "ABC" },
+      { ch: 17, type: "multi", q: "新形势下党执政面临的“四大危险”包括精神懈怠危险、（  ）。", opts: ["能力不足危险", "脱离群众危险", "消极腐败危险", "动力不足考验"], ans: "ABC" },
+      { ch: 17, type: "multi", q: "我们党之所以勇于自我革命，是因为（   ）。", opts: ["我们党除了国家、民族、人民的利益，没有任何自己的特殊利益", "我们党有高度的自信，勇于坚持真理、修正错误", "我们党立志于中华民族千秋伟业，始终坚守初心使命", "以上都正确"], ans: "ABCD" },
+      { ch: 17, type: "multi", q: "之所以要把党的政治建设摆在首位，是因为（   ）。", opts: ["旗帜鲜明讲政治是我们党作为马克思主义政党的根本要求", "如果马克思主义政党政治上的先进性丧失了，党的先进性和纯洁性就无从谈起", "党的政治建设决定党的建设方向和效果", "只有党的政治建设抓好了，党的建设才能夯基固本"], ans: "ABCD" }
+    ];
+
+    // 为每道题分配唯一 ID
+    const QUESTIONS = RAW_QUESTIONS.map((item, idx) => ({ id: idx + 1, ...item }));
+    const LETTERS = ["A", "B", "C", "D"];
+    const STORAGE_KEY = "xsx_exam_system_v1";
+
+    /* =========================================================================
+       2. 状态管理与数据持久化
+       ========================================================================= */
+    let store = {
+      records: {},   // { [qId]: { status: 'correct'|'wrong', lastAns: 'A' } }
+      wrongIds: [],  // [qId, ...]
+      favIds: [],    // [qId, ...]
+      settings: {
+        dark: false,
+        autoNext: true
+      }
+    };
+
+    let session = {
+      active: false,
+      mode: "seq",       // seq | chapter | random | recite | exam | wrong | fav
+      title: "",
+      list: [],
+      index: 0,
+      answers: {},       // { [idx]: { selected: [], submitted: false, isCorrect: false } }
+      isRecite: false,
+      examTimer: null,
+      examTimeLeft: 45 * 60,
+      examSubmitted: false,
+      examFullList: [],
+      examFullAnswers: {}
+    };
+
+    let autoNextTimeout = null;
+    let modalConfirmCallback = null;
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          store = {
+            resume: parsed.resume,
+            records: parsed.records || {},
+            wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [],
+            favIds: Array.isArray(parsed.favIds) ? parsed.favIds : [],
+            settings: {
+              dark: !!(parsed.settings && parsed.settings.dark),
+              autoNext: parsed.settings && typeof parsed.settings.autoNext === "boolean" ? parsed.settings.autoNext : true
+            }
+          };
+        }
+      } catch (e) {
+        console.error("读取本地存储失败", e);
+      }
+      applyTheme();
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {
+        console.error("保存本地存储失败", e);
+      }
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", store.settings.dark ? "dark" : "light");
+      document.getElementById("themeIconSun").classList.toggle("hidden", !store.settings.dark);
+      document.getElementById("themeIconMoon").classList.toggle("hidden", store.settings.dark);
+    }
+
+    function toggleTheme() {
+      store.settings.dark = !store.settings.dark;
+      saveStore();
+      applyTheme();
+    }
+
+    /* =========================================================================
+       3. 视图切换与首页渲染
+       ========================================================================= */
+    function showView(viewId) {
+      ["homeView", "searchView", "quizView", "resultView"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function goHome() {
+      searchInput.disabled=false;
+      stopExamTimer();
+      clearTimeout(autoNextTimeout);
+      session.active = false;
+      document.getElementById("globalSearchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      renderDashboard();
+      showView("homeView");
+    }
+
+    function scrollToChapters() {
+      document.getElementById("chaptersSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+
+    const byId = id => document.getElementById(id);
+    CHAPTERS.forEach(c => byId('chapterPick').add(new Option(c.id ? c.tag+' · '+c.name : c.name,c.id)));
+    function filtered() {
+      const chapter=byId('chapterPick').value, type=byId('typePick').value, state=byId('statePick').value;
+      return QUESTIONS.filter(q => (!chapter || q.ch===Number(chapter)) && (!type || q.type===type) &&
+        ({all:true,new:!store.records[q.id],wrong:store.wrongIds.includes(q.id),fav:store.favIds.includes(q.id),mastered:store.records[q.id]?.streak>=2})[state]);
+    }
+    function updateCount(){
+      const n=Math.min(filtered().length,Number(byId('sizePick').value));
+      byId('setCount').textContent='练习 '+n+' 题';
+    }
+    function customSet(printable){
+      const pool=filtered(), n=Number(byId('sizePick').value);
+      if(!pool.length)return showToast('没有符合条件的题目，请调整筛选范围');
+      const list=n===181?pool:shuffle(pool).slice(0,n);
+      if(!printable)return initSession({mode:'custom',title:'自选练习',list});
+      byId('paper').innerHTML='<h1>新思想练习题</h1>'+list.map((q,i)=>
+        `<article><b>${i+1}. 【${q.type==='single'?'单选':'多选'}】${escapeHtml(q.q)}</b>${q.opts.map((o,j)=>'<p>'+LETTERS[j]+'. '+escapeHtml(o)+'</p>').join('')}</article>`).join('')+
+        '<h2>参考答案</h2>'+list.map((q,i)=>(i+1)+'. '+q.ans).join('　 ');
+      window.print();
+    }
+    function resumePractice(){
+      const r=store.resume;
+      if(!r)return startMode('seq');
+      initSession({...r,list:r.ids.map(id=>QUESTIONS[id-1]),saved:r});
+    }
+    function peekAnswer(){
+      if(session.mode==='exam'||session.isRecite||session.answers[session.index]?.submitted)return;
+      session.answers[session.index]={selected:[],submitted:true,isCorrect:false};
+      evaluatePracticeAnswer();
+    }
+    function recordAnswer(q,isCorrect,userAns){
+      const streak=isCorrect?(store.records[q.id]?.streak||0)+1:0;
+      store.records[q.id]={status:isCorrect?'correct':'wrong',lastAns:userAns,streak};
+      if(streak>=2)store.wrongIds=store.wrongIds.filter(id=>id!==q.id);
+      if(!isCorrect&&!store.wrongIds.includes(q.id))store.wrongIds.push(q.id);
+    }
+    function renderDashboard() {
+      updateCount();
+      byId('resume').textContent=store.resume?'继续'+store.resume.title+' · '+(store.resume.index+1)+'/'+store.resume.ids.length+' →':'开始练习 →';
+      const total = QUESTIONS.length;
+      const singleCount = QUESTIONS.filter(q => q.type === "single").length;
+      const multiCount = total - singleCount;
+
+      const doneIds = Object.keys(store.records);
+      const doneCount = doneIds.length;
+      const correctCount = doneIds.filter(id => store.records[id].status === "correct").length;
+      const accuracy = doneCount > 0 ? Math.round((correctCount / doneCount) * 100) : 0;
+      const progress = Math.round((doneCount / total) * 100);
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statTypeSplit").textContent = `单选${singleCount} · 多选${multiCount}`;
+      document.getElementById("statDone").textContent = doneCount;
+      document.getElementById("statProgress").textContent = `进度 ${progress}%`;
+      document.getElementById("statAccuracy").textContent = `${accuracy}%`;
+      document.getElementById("statCorrectCount").textContent = `答对 ${correctCount} 题`;
+      document.getElementById("statWrong").textContent = store.wrongIds.length;
+      document.getElementById("statFav").textContent = store.favIds.length;
+      document.getElementById("wrongFavBadge").textContent = `错题${store.wrongIds.length} · 收藏${store.favIds.length}`;
+
+      // 渲染 18 个章节卡片
+      const grid = document.getElementById("chaptersGrid");
+      grid.innerHTML = CHAPTERS.map(ch => {
+        const chQs = QUESTIONS.filter(q => q.ch === ch.id);
+        const chTotal = chQs.length;
+        const chDone = chQs.filter(q => store.records[q.id]).length;
+        const chCorrect = chQs.filter(q => store.records[q.id] && store.records[q.id].status === "correct").length;
+        const chAcc = chDone > 0 ? Math.round((chCorrect / chDone) * 100) : 0;
+        const pct = chTotal > 0 ? Math.round((chDone / chTotal) * 100) : 0;
+
+        return `
+          <div class="chapter-card" onclick="startChapter(${ch.id})">
+            <span class="chapter-tag">${ch.tag}</span>
+            <div class="chapter-name">${ch.name}</div>
+            <div class="chapter-meta">
+              <span>进度 ${chDone}/${chTotal}</span>
+              <span>正确率 ${chAcc}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* =========================================================================
+       4. 六大刷题模式启动
+       ========================================================================= */
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startMode(mode) {
+      let list = [];
+      let title = "";
+      let isRecite = false;
+
+      if (mode === "seq") {
+        list = [...QUESTIONS];
+        title = "顺序刷题";
+      } else if (mode === "random") {
+        list = shuffle(QUESTIONS);
+        title = "随机刷题";
+      } else if (mode === "recite") {
+        list = [...QUESTIONS];
+        title = "背题模式";
+        isRecite = true;
+      } else if (mode === "wrong") {
+        list = QUESTIONS.filter(q => store.wrongIds.includes(q.id));
+        if (list.length === 0) {
+          showToast("错题本目前为空，继续保持！");
+          return;
+        }
+        title = "错题本专练";
+      } else if (mode === "fav") {
+        list = QUESTIONS.filter(q => store.favIds.includes(q.id));
+        if (list.length === 0) {
+          showToast("暂无收藏题目，刷题时点击星标即可收藏");
+          return;
+        }
+        title = "我的收藏";
+      } else if (mode === "exam") {
+        const singles = shuffle(QUESTIONS.filter(q => q.type === "single")).slice(0, 30);
+        const multis = shuffle(QUESTIONS.filter(q => q.type === "multi")).slice(0, 20);
+        list = [...singles, ...multis];
+        title = "模拟考试";
+      }
+
+      initSession({ mode, title, list, isRecite });
+    }
+
+    function startChapter(chId) {
+      const ch = CHAPTERS.find(c => c.id === chId);
+      const list = QUESTIONS.filter(q => q.ch === chId);
+      initSession({
+        mode: "chapter",
+        title: `${ch.tag} · ${ch.name}`,
+        list,
+        isRecite: false
+      });
+    }
+
+    function initSession({ mode, title, list, isRecite, saved }) {
+      stopExamTimer();
+      clearTimeout(autoNextTimeout);
+
+      session = {
+        active: true,
+        mode,
+        title,
+        list,
+        index: 0,
+        answers: {},
+        isRecite: !!isRecite,
+        examTimer: null,
+        examTimeLeft: 45 * 60,
+        examSubmitted: false,
+        examFullList: mode === "exam" ? list : [],
+        examFullAnswers: {}
+      };
+
+      if(saved){session.index=saved.index;session.answers=saved.answers}
+      searchInput.disabled=mode==='exam';
+      // 更新工具栏显隐
+      const isExam = mode === "exam";
+      document.getElementById("quizSessionTitle").textContent = title;
+      document.getElementById("examTimerBox").classList.toggle("hidden", !isExam);
+      document.getElementById("submitExamBtn").classList.toggle("hidden", !isExam);
+      document.getElementById("reciteToggleBtn").classList.toggle("hidden", isExam);
+      document.getElementById("autoNextToggleBtn").classList.toggle("hidden", isExam);
+      document.getElementById("clearSessionBtn").classList.toggle("hidden", isExam);
+
+      if (isExam) {
+        updateExamTimerDisplay();
+        session.examTimer = setInterval(() => {
+          session.examTimeLeft--;
+          updateExamTimerDisplay();
+          if (session.examTimeLeft <= 0) {
+            stopExamTimer();
+            showToast("考试时间到，系统已自动交卷！");
+            gradeExam();
+          }
+        }, 1000);
+      }
+
+      showView("quizView");
+      renderQuestion();
+      renderSheet();
+    }
+
+    function stopExamTimer() {
+      if (session.examTimer) {
+        clearInterval(session.examTimer);
+        session.examTimer = null;
+      }
+    }
+
+    function updateExamTimerDisplay() {
+      const m = Math.floor(session.examTimeLeft / 60).toString().padStart(2, "0");
+      const s = (session.examTimeLeft % 60).toString().padStart(2, "0");
+      document.getElementById("examTimerText").textContent = `${m}:${s}`;
+    }
+
+    /* =========================================================================
+       5. 刷题界面渲染与判题逻辑
+       ========================================================================= */
+    function renderQuestion() {
+      const q = session.list[session.index];
+      if (!q) return;
+
+      const ansState = session.answers[session.index] || { selected: [], submitted: false, isCorrect: false };
+      const ch = CHAPTERS.find(c => c.id === q.ch);
+      const isExamActive = session.mode === "exam" && !session.examSubmitted;
+
+      byId('peek').classList.toggle('hidden',session.mode==='exam'||session.isRecite||ansState.submitted);
+      if(session.mode!=='exam'){
+        const {mode,title,list,index,answers,isRecite}=session;
+        store.resume={mode,title,ids:list.map(q=>q.id),index,answers,isRecite};
+        saveStore();
+      }
+      // 顶部状态按钮同步
+      document.getElementById("reciteToggleBtn").classList.toggle("active", session.isRecite);
+      document.getElementById("autoNextToggleBtn").classList.toggle("active", store.settings.autoNext);
+      document.getElementById("favToggleBtn").classList.toggle("fav-active", store.favIds.includes(q.id));
+
+      // 题目标签与计数
+      const typeBadge = document.getElementById("qTypeBadge");
+      typeBadge.textContent = q.type === "single" ? "单选题" : "多选题";
+      typeBadge.className = `q-type-badge ${q.type === "single" ? "q-type-single" : "q-type-multi"}`;
+      document.getElementById("qChapterBadge").textContent = ch ? `${ch.tag} ${ch.name}` : "";
+      document.getElementById("qCurrentNum").textContent = session.index + 1;
+      document.getElementById("qTotalNum").textContent = session.list.length;
+      document.getElementById("qStemText").textContent = q.q;
+
+      // 渲染选项
+      const optsContainer = document.getElementById("optionsList");
+      const showResult = session.isRecite || ansState.submitted || (session.mode === "exam" && session.examSubmitted);
+
+      optsContainer.innerHTML = q.opts.map((optText, i) => {
+        const key = LETTERS[i];
+        const isSelected = ansState.selected.includes(key);
+        const isCorrectKey = q.ans.includes(key);
+
+        let cls = "option-item";
+        let statusTag = "";
+
+        if (showResult) {
+          cls += " disabled";
+          if (session.isRecite && !ansState.submitted) {
+            if (isCorrectKey) {
+              cls += " correct";
+              statusTag = `<span class="option-status-tag" style="color:var(--success)">正确答案</span>`;
+            }
+          } else {
+            if (isSelected && isCorrectKey) {
+              cls += " correct";
+              statusTag = `<span class="option-status-tag" style="color:var(--success)">✓ 选对</span>`;
+            } else if (isSelected && !isCorrectKey) {
+              cls += " wrong";
+              statusTag = `<span class="option-status-tag" style="color:var(--danger)">✕ 错选</span>`;
+            } else if (!isSelected && isCorrectKey) {
+              cls += q.type === "multi" && ansState.selected.length > 0 ? " missed" : " correct";
+              statusTag = `<span class="option-status-tag" style="color:var(--warning)">${q.type === "multi" && ansState.selected.length > 0 ? "漏选" : "正确答案"}</span>`;
+            }
+          }
+        } else if (isSelected) {
+          cls += " selected";
+        }
+
+        return `
+          <button class="${cls}" onclick="handleOptionClick('${key}')">
+            <span class="option-key">${key}</span>
+            <span class="option-text">${optText}</span>
+            ${statusTag}
+          </button>
+        `;
+      }).join("");
+
+      // 多选题确认提交按钮
+      const showMultiSubmit = !isExamActive && !session.isRecite && q.type === "multi" && !ansState.submitted;
+      document.getElementById("multiSubmitWrap").classList.toggle("hidden", !showMultiSubmit);
+      if (showMultiSubmit) {
+        document.getElementById("multiSubmitBtn").disabled = ansState.selected.length === 0;
+      }
+
+      // 答案反馈区
+      const feedbackBox = document.getElementById("answerFeedback");
+      const feedbackText = document.getElementById("feedbackText");
+      const removeWrongBtn = document.getElementById("removeWrongBtn");
+
+      if (showResult) {
+        feedbackBox.classList.remove("hidden", "is-correct", "is-wrong");
+        if (session.isRecite && !ansState.submitted) {
+          feedbackText.innerHTML = `正确答案：<strong style="color:var(--success);font-size:16px;">${q.ans}</strong>`;
+        } else {
+          const userAnsStr = ansState.selected.length ? [...ansState.selected].sort().join("") : "未作答";
+          if (ansState.isCorrect) {
+            feedbackBox.classList.add("is-correct");
+            feedbackText.innerHTML = `回答正确！标准答案：<strong style="color:var(--success)">${q.ans}</strong>`;
+          } else {
+            feedbackBox.classList.add("is-wrong");
+            feedbackText.innerHTML = `回答有误！你的答案：<strong>${userAnsStr}</strong> · 正确答案：<strong style="color:var(--success)">${q.ans}</strong>`;
+          }
+        }
+        removeWrongBtn.classList.toggle("hidden", !store.wrongIds.includes(q.id));
+      } else {
+        feedbackBox.classList.add("hidden");
+      }
+
+      // 上一题 / 下一题按钮状态
+      document.getElementById("prevBtn").disabled = session.index === 0;
+      const nextBtn = document.getElementById("nextBtn");
+      if (session.index === session.list.length - 1) {
+        nextBtn.innerHTML = isExamActive ? `交卷` : `结束练习`;
+      } else {
+        nextBtn.innerHTML = `下一题 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>`;
+      }
+
+      updateSheetActive();
+    }
+
+    function handleOptionClick(key) {
+      const q = session.list[session.index];
+      const isExamActive = session.mode === "exam" && !session.examSubmitted;
+
+      if (session.isRecite) return;
+      if (session.mode === "exam" && session.examSubmitted) return;
+
+      let state = session.answers[session.index] || { selected: [], submitted: false, isCorrect: false };
+      if (!isExamActive && state.submitted) return;
+
+      if (q.type === "single") {
+        state.selected = [key];
+        session.answers[session.index] = state;
+        if (!isExamActive) {
+          evaluatePracticeAnswer();
+        } else {
+          renderQuestion();
+          renderSheet();
+        }
+      } else {
+        // 多选题切换选中
+        if (state.selected.includes(key)) {
+          state.selected = state.selected.filter(k => k !== key);
+        } else {
+          state.selected.push(key);
+        }
+        session.answers[session.index] = state;
+        renderQuestion();
+        if (isExamActive) renderSheet();
+      }
+    }
+
+    function submitMultiAnswer() {
+      const state = session.answers[session.index];
+      if (!state || state.selected.length === 0 || state.submitted) return;
+      evaluatePracticeAnswer();
+    }
+
+    function evaluatePracticeAnswer() {
+      const q = session.list[session.index];
+      const state = session.answers[session.index];
+      const userAns = [...state.selected].sort().join("");
+      const isCorrect = userAns === q.ans;
+
+      state.submitted = true;
+      state.isCorrect = isCorrect;
+      session.answers[session.index] = state;
+
+      recordAnswer(q,isCorrect,userAns);
+      saveStore();
+
+      renderQuestion();
+      renderSheet();
+
+      // 答对自动下一题
+      if (isCorrect && store.settings.autoNext && session.index < session.list.length - 1) {
+        clearTimeout(autoNextTimeout);
+        autoNextTimeout = setTimeout(() => {
+          if (session.active) nextQuestion();
+        }, 600);
+      }
+    }
+
+    function prevQuestion() {
+      clearTimeout(autoNextTimeout);
+      if (session.index > 0) {
+        session.index--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      clearTimeout(autoNextTimeout);
+      if (session.index < session.list.length - 1) {
+        session.index++;
+        renderQuestion();
+      } else if (session.mode === "exam" && !session.examSubmitted) {
+        confirmSubmitExam();
+      } else {
+        goHome();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      clearTimeout(autoNextTimeout);
+      session.index = idx;
+      renderQuestion();
+      toggleMobileSheet(false);
+    }
+
+    /* =========================================================================
+       6. 答题卡渲染
+       ========================================================================= */
+    function renderSheet() {
+      const grid = document.getElementById("sheetGrid");
+      const isExamActive = session.mode === "exam" && !session.examSubmitted;
+
+      grid.innerHTML = session.list.map((q, idx) => {
+        const st = session.answers[idx];
+        let cls = "sheet-num";
+        if (idx === session.index) cls += " current";
+        else if (st && st.submitted) cls += st.isCorrect ? " correct" : " wrong";
+        else if (isExamActive && st && st.selected.length > 0) cls += " answered";
+
+        return `<button class="${cls}" onclick="jumpToQuestion(${idx})">${idx + 1}</button>`;
+      }).join("");
+    }
+
+    function updateSheetActive() {
+      renderSheet();
+    }
+
+    function toggleMobileSheet(open) {
+      document.getElementById("sheetPanel").classList.toggle("open-mobile", open);
+    }
+
+    /* =========================================================================
+       7. 工具栏操作（背题、自动下一题、收藏、重做、错题移出）
+       ========================================================================= */
+    function toggleReciteInQuiz() {
+      session.isRecite = !session.isRecite;
+      showToast(session.isRecite ? "已切换为背题模式" : "已切换为刷题模式");
+      renderQuestion();
+    }
+
+    function toggleAutoNext() {
+      store.settings.autoNext = !store.settings.autoNext;
+      saveStore();
+      document.getElementById("autoNextToggleBtn").classList.toggle("active", store.settings.autoNext);
+      showToast(store.settings.autoNext ? "已开启：答对自动下一题" : "已关闭：答对自动下一题");
+    }
+
+    function toggleCurrentFav() {
+      const q = session.list[session.index];
+      if (!q) return;
+      if (store.favIds.includes(q.id)) {
+        store.favIds = store.favIds.filter(id => id !== q.id);
+        showToast("已取消收藏");
+      } else {
+        store.favIds.push(q.id);
+        showToast("已加入我的收藏");
+      }
+      saveStore();
+      renderQuestion();
+    }
+
+    function removeCurrentFromWrong() {
+      const q = session.list[session.index];
+      if (!q) return;
+      store.wrongIds = store.wrongIds.filter(id => id !== q.id);
+      saveStore();
+      showToast("已从错题本移出");
+      renderQuestion();
+    }
+
+    function confirmClearSession() {
+      openModal("重做本组题目", "确定要清空当前页面的作答状态并从第 1 题重新开始吗？（不影响首页历史统计）", () => {
+        session.answers = {};
+        session.index = 0;
+        renderQuestion();
+        renderSheet();
+        showToast("已重置本组进度");
+      });
+    }
+
+    function handleBackFromQuiz() {
+      if (session.mode === "exam" && !session.examSubmitted) {
+        openModal("退出模拟考试", "考试正在进行中，直接退出将不会保存本次考试成绩，确定返回首页吗？", () => {
+          goHome();
+        });
+      } else {
+        goHome();
+      }
+    }
+
+    /* =========================================================================
+       8. 模拟考试交卷与成绩单
+       ========================================================================= */
+    function confirmSubmitExam() {
+      const answeredCount = Object.values(session.answers).filter(a => a && a.selected.length > 0).length;
+      const unanswered = session.list.length - answeredCount;
+      const msg = unanswered > 0
+        ? `你还有 ${unanswered} 道题未作答，确定现在交卷吗？`
+        : "全部题目均已作答，确定现在交卷并查看成绩吗？";
+      openModal("确认交卷", msg, () => gradeExam());
+    }
+
+    function gradeExam() {
+      stopExamTimer();
+      session.examSubmitted = true;
+
+      let singleCorrect = 0;
+      let multiCorrect = 0;
+
+      session.list.forEach((q, idx) => {
+        const st = session.answers[idx] || { selected: [], submitted: true, isCorrect: false };
+        const userAns = [...st.selected].sort().join("");
+        const isCorrect = userAns === q.ans;
+        st.submitted = true;
+        st.isCorrect = isCorrect;
+        session.answers[idx] = st;
+
+        if (isCorrect) {
+          if (q.type === "single") singleCorrect++;
+          else multiCorrect++;
+        }
+        recordAnswer(q,isCorrect,userAns);
+      });
+
+      saveStore();
+
+      session.examFullList = [...session.list];
+      session.examFullAnswers = { ...session.answers };
+
+      const totalScore = (singleCorrect + multiCorrect) * 2;
+      const usedSec = 45 * 60 - session.examTimeLeft;
+      const usedM = Math.floor(usedSec / 60).toString().padStart(2, "0");
+      const usedS = (usedSec % 60).toString().padStart(2, "0");
+
+      const circle = document.getElementById("scoreCircle");
+      circle.classList.toggle("pass", totalScore >= 60);
+      document.getElementById("resultScore").textContent = totalScore;
+      document.getElementById("resultHeadline").textContent = totalScore >= 90 ? "太棒了！优秀通关" : totalScore >= 60 ? "恭喜及格！继续巩固" : "暂未及格，建议查看错题";
+      document.getElementById("resultSubtext").textContent = `共答对 ${singleCorrect + multiCorrect} / 50 题，错题已自动收录至错题本`;
+      document.getElementById("resSingle").textContent = `${singleCorrect} / 30`;
+      document.getElementById("resMulti").textContent = `${multiCorrect} / 20`;
+      document.getElementById("resTime").textContent = `${usedM}:${usedS}`;
+
+      showView("resultView");
+    }
+
+    function reviewExam(type) {
+      if (type === "wrong") {
+        const wrongList = [];
+        const wrongAnswers = {};
+        session.examFullList.forEach((q, idx) => {
+          if (!session.examFullAnswers[idx].isCorrect) {
+            wrongAnswers[wrongList.length] = session.examFullAnswers[idx];
+            wrongList.push(q);
+          }
+        });
+        if (wrongList.length === 0) {
+          showToast("本次考试全对，没有错题！");
+          return;
+        }
+        session.list = wrongList;
+        session.answers = wrongAnswers;
+        document.getElementById("quizSessionTitle").textContent = "模拟考试 · 错题回顾";
+      } else {
+        session.list = [...session.examFullList];
+        session.answers = { ...session.examFullAnswers };
+        document.getElementById("quizSessionTitle").textContent = "模拟考试 · 全部解析";
+      }
+
+      session.index = 0;
+      document.getElementById("examTimerBox").classList.add("hidden");
+      document.getElementById("submitExamBtn").classList.add("hidden");
+      showView("quizView");
+      renderQuestion();
+      renderSheet();
+    }
+
+    /* =========================================================================
+       9. 顶部快速搜题
+       ========================================================================= */
+    const searchInput = document.getElementById("globalSearchInput");
+    searchInput.addEventListener("input", () => {
+      const kw = searchInput.value.trim();
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !kw);
+      if (!kw) {
+        if (!session.active) goHome();
+        else showView("quizView");
+        return;
+      }
+      renderSearchResults(kw);
+    });
+
+    function clearSearch() {
+      searchInput.value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      if (session.active) showView("quizView");
+      else goHome();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function highlightText(text, kw) {
+      const safeText = escapeHtml(text);
+      const safeKw = escapeHtml(kw).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return safeText.replace(new RegExp(`(${safeKw})`, "gi"), `<mark class="search-highlight">$1</mark>`);
+    }
+
+    function renderSearchResults(kw) {
+      const lower = kw.toLowerCase();
+      const matched = QUESTIONS.filter(q =>
+        q.q.toLowerCase().includes(lower) ||
+        q.opts.some(o => o.toLowerCase().includes(lower))
+      );
+
+      document.getElementById("searchCountTitle").textContent = `搜索 “${kw}”：共找到 ${matched.length} 道相关题目`;
+      const container = document.getElementById("searchResultsList");
+
+      if (matched.length === 0) {
+        container.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:40px 0;">未找到包含 “${escapeHtml(kw)}” 的题目，请尝试换个关键词</p>`;
+      } else {
+        container.innerHTML = matched.map((q, idx) => {
+          const ch = CHAPTERS.find(c => c.id === q.ch);
+          return `
+            <div class="search-item">
+              <div class="q-badges" style="margin-bottom:8px;">
+                <span class="q-type-badge ${q.type === "single" ? "q-type-single" : "q-type-multi"}">${q.type === "single" ? "单选题" : "多选题"}</span>
+                <span class="q-chapter-badge">${ch.tag} ${ch.name}</span>
+                <span class="q-chapter-badge" style="color:var(--success);font-weight:700;">答案：${q.ans}</span>
+              </div>
+              <div style="font-weight:600;font-size:15px;margin-bottom:8px;">${idx + 1}. ${highlightText(q.q, kw)}</div>
+              <div style="display:grid;gap:4px;font-size:14px;color:var(--text-secondary);">
+                ${q.opts.map((opt, i) => {
+                  const isAns = q.ans.includes(LETTERS[i]);
+                  return `<div style="${isAns ? "color:var(--success);font-weight:600;" : ""}">${LETTERS[i]}. ${highlightText(opt, kw)}</div>`;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      showView("searchView");
+    }
+
+    /* =========================================================================
+       10. 重置记录、弹窗、轻提示与快捷键
+       ========================================================================= */
+    function confirmResetAll() {
+      openModal("重置所有记录", "确定要清空所有刷题记录、错题本和收藏夹吗？此操作不可恢复。", () => {
+        store.resume = null;
+        store.records = {};
+        store.wrongIds = [];
+        store.favIds = [];
+        saveStore();
+        renderDashboard();
+        showToast("已清空所有刷题记录");
+      });
+    }
+
+    function openModal(title, desc, onConfirm) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalDesc").textContent = desc;
+      modalConfirmCallback = onConfirm;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("confirmModal").classList.add("hidden");
+      modalConfirmCallback = null;
+    }
+
+    document.getElementById("modalConfirmBtn").addEventListener("click", () => {
+      if (typeof modalConfirmCallback === "function") modalConfirmCallback();
+      closeModal();
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    // PC 端键盘快捷键支持
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      if (!document.getElementById("confirmModal").classList.contains("hidden")) return;
+      if (document.getElementById("quizView").classList.contains("hidden")) return;
+
+      const key = e.key.toUpperCase();
+      const map = { "A": "A", "B": "B", "C": "C", "D": "D", "1": "A", "2": "B", "3": "C", "4": "D" };
+
+      if(e.metaKey||e.ctrlKey||e.altKey)return;
+      if(key==="R")return peekAnswer();
+      if (map[key]) {
+        e.preventDefault();
+        handleOptionClick(map[key]);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prevQuestion();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        nextQuestion();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const q = session.list[session.index];
+        const st = session.answers[session.index];
+        const isExamActive = session.mode === "exam" && !session.examSubmitted;
+        if (!isExamActive && !session.isRecite && q.type === "multi" && st && st.selected.length > 0 && !st.submitted) {
+          submitMultiAnswer();
+        } else {
+          nextQuestion();
+        }
+      }
+    });
+
+    /* =========================================================================
+       11. 初始化启动
+       ========================================================================= */
+    loadStore();
+    renderDashboard();
+  </script>
+</body>
+</html>
