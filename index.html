@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head>
+<html lang="zh-CN" data-accounts="off"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>知屿书院 · 我的课程</title>
 <style>
@@ -62,6 +62,14 @@ footer{margin-top:42px;border-top:1px solid var(--line);justify-content:space-be
 @media(max-width:840px){#courses{grid-template-columns:1fr;gap:15px}.course{gap:26px}.wrap,main{max-width:660px}.wrap{height:62px}.intro{padding:34px 0 24px}.ink{height:86%;right:-18%;opacity:.32}.verse{top:18px;right:5%;font-size:17px}.stats{font-size:13px;gap:14px}.stats strong{font-size:19px}.stats span+span{padding-left:14px}.head{margin:20px 0 17px}h2{font-size:20px}.tools{gap:12px}.brand{font-size:22px}.wrap>.small{display:none}footer{margin-top:26px;gap:10px;flex-wrap:wrap}}
 @media(max-width:480px){.wrap,main{padding:0 15px}.course{padding:20px 14px;gap:18px}.cover{width:92px;height:151px}.label{font-size:15px;line-height:23px;letter-spacing:1px;top:9px;right:9px;padding:6px 0}.volume{left:18px;font-size:11px}.binding{left:8px}.binding i{width:9px;margin-left:-8px}.stats{gap:10px}.stats span+span{padding-left:10px}.meta,small,footer{font-size:12px}.meta{margin:3px 0 13px}.bottom{margin-top:13px;font-size:13px}.enter{padding:8px 11px}.title{font-size:13px}h3{font-size:21px}h1{font-size:38px}.track{margin:4px 0 5px}.kicker{font-size:13px}}
 @media(max-width:355px){.course{gap:11px;padding:16px 10px}.cover{width:79px}.enter{padding:7px}.stats{font-size:12px;gap:6px}.stats span+span{padding-left:6px}h3{font-size:18px}}
+
+#accountLink{font-size:14px;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account{isolation:isolate;position:relative;padding:clamp(24px,7vw,80px) 0;overflow:hidden}
+.loginbox{margin:auto;max-width:440px;background:var(--card);border:1px solid var(--line);padding:clamp(20px,4vw,40px);box-shadow:0 12px 40px #3328110d}
+.loginbox h1{font-size:34px}.loginbox p,.loginbox a{font-size:14px}.loginbox p{color:var(--muted);margin:12px 0}
+.loginbox label{display:block;margin:16px 0}.loginbox input{display:block;width:100%;margin-top:5px;border:1px solid var(--line);background:var(--paper);color:inherit;padding:12px;font:inherit;outline-color:var(--red)}
+.loginbox .enter{display:block;text-align:center;width:100%;margin:22px 0 15px}
+.loginbox #accountError{color:var(--red)}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -72,7 +80,7 @@ footer{margin-top:42px;border-top:1px solid var(--line);justify-content:space-be
 <feDisplacementMap in="spread" in2="fiber" scale="12" xChannelSelector="R" yChannelSelector="B"/>
 </filter></defs></svg>
 <header><div class="wrap"><div class="brand"><span class="seal">學</span>知屿</div><span class="small">个人学习书院</span>
-<div class="tools"><button id="theme"></button></div></div></header>
+<div class="tools"><a id="accountLink" href="#login">登录</a><button id="theme"></button></div></div></header>
 <main>
 <section class="intro"><div class="ink"></div><div class="verse" aria-hidden="true">学而时习之<b>知屿</b></div>
 <div class="kicker">个人研习录</div><h1>知屿书院</h1><div class="stats"></div></section>
@@ -156,12 +164,12 @@ const topics=['计算机基础','人工智能基础','机器学习','人工神�
 const tile=(i,t)=>'<span class="tile">'+t+'</span>'
 const pct=(a,b)=>b?Math.round(a/b*100):0,shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let db={records:{},stars:[],wrong:[],dark:false},s,view,timer
-try{Object.assign(db,JSON.parse(localStorage.getItem(key)))}catch{}
+try{Object.assign(db,JSON.parse(studyAccount.read(key)))}catch{}
 try{
  const pref=JSON.parse(localStorage.getItem('zhiyu-library'))
  if(pref)db.dark=pref.dark
 }catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{$('#warning')?.remove();document.body.insertAdjacentHTML('afterbegin','<div id="warning">浏览器无法保存进度，请允许本地存储。</div>')}}
+function save(){try{studyAccount.save(key,JSON.stringify(db))}catch{$('#warning')?.remove();document.body.insertAdjacentHTML('afterbegin','<div id="warning">浏览器无法保存进度，请允许本地存储。</div>')}}
 function modal(title,text,yes,fn){
  const d=$('dialog');d.innerHTML='<h2>'+title+'</h2><p>'+text+'</p><div class="row"><button class="pill" onclick="this.closest(\'dialog\').close()">取消</button><button class="primary">'+yes+'</button></div>'
  d.querySelector('.primary').onclick=()=>{d.close();fn()};d.showModal()
@@ -249,12 +257,12 @@ function render(){
  ${show?`<div class="explain"><b style="color:var(--${read?'accent':ok?'green':'red'})">${read?'参考答案':ok?'回答正确':a?'回答有误':'未作答'}　${read?'':'你的答案 '+esc(answer(q,a))+'　正确答案 '}${answer(q,q.a)}</b><p><strong>解析</strong>　${esc(q.e)}</p></div>`:''}
  <div class="row foot"><button class="pill" onclick="jump(${s.i-1})" ${s.i?'':'disabled'}>上一题</button>
  ${!show&&!ex?'<button class="link" onclick="reveal()">查看答案</button>':''}
- ${!show&&!ex&&['多选','填空'].includes(q.t)?'<button class="primary" onclick="submitOne()">提交答案</button>':`<button class="primary" onclick="forward()">${last?(ex?'交卷':review?'返回成绩':'完成练习'):'下一题 →'}</button>`}</div></section>
+ ${!show&&!ex?`<button id="submitOneBtn" class="primary" onclick="submitOne()" ${normal(a)?'':'disabled'}>提交答案</button>`:`<button class="primary" onclick="forward()">${last?(ex?'交卷':review?'返回成绩':'完成练习'):'下一题 →'}</button>`}</div></section>
  <aside class="box pad"><div class="row heading" style="margin-top:0"><h3>答题卡</h3><small id="amount">${read?'浏览至 '+(s.i+1):'已答 '+count} / ${s.ids.length}</small></div>
  <div class="bar"><i id="progress" style="width:${pct(read?s.i+1:count,s.ids.length)}%"></i></div>
  <div class="sheet">${s.ids.map((x,i)=>`<button class="${s.done[x]?(correct(Q(x),s.ans[x])?'good':'bad'):normal(s.ans[x])?'picked':''} ${i===s.i?'current':''}" onclick="jump(${i})">${i+1}</button>`).join('')}</div>
- <small>${ex?'紫色表示已填答，交卷后显示答案。':read?'点击题号切换题目。':'绿色为答对，红色为答错。'}</small><div class="note">1–4 选择　← → 切题<br>Enter 提交或继续</div></aside></div>`
- if($('#fill')){$('#fill').value=read?q.a:a;$('#fill').oninput=e=>{s.ans[id]=e.target.value;save();if(ex){const n=s.ids.filter(x=>normal(s.ans[x])).length;$('#amount').textContent='已答 '+n+' / '+s.ids.length;$('#progress').style.width=pct(n,s.ids.length)+'%';$('.current').classList.toggle('picked',!!normal(s.ans[id]))}}}
+ <small>${ex?'标色表示已填答，交卷后显示答案。':read?'点击题号切换题目。':'选好后提交，绿色为答对，红色为答错。'}</small><div class="note">1–4 选择　← → 切题<br>Enter 提交或继续</div></aside></div>`
+ if($('#fill')){$('#fill').value=read?q.a:a;$('#fill').oninput=e=>{s.ans[id]=e.target.value;if($('#submitOneBtn'))$('#submitOneBtn').disabled=!normal(s.ans[id]);save();if(ex){const n=s.ids.filter(x=>normal(s.ans[x])).length;$('#amount').textContent='已答 '+n+' / '+s.ids.length;$('#progress').style.width=pct(n,s.ids.length)+'%';$('.current').classList.toggle('picked',!!normal(s.ans[id]))}}}
  const box=$('.sheet'),btn=$('.current');box.scrollTop=btn.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/2
  if(ex)tick()
 }
@@ -263,11 +271,10 @@ function choose(k){
  const q=current();if(s.done[q.id]||s.mode==='read'||!q.o[letters.indexOf(k)])return
  const a=s.ans[q.id]||''
  s.ans[q.id]=q.t==='多选'?(a.includes(k)?a.replace(k,''):[...a,k].sort().join('')):k
- if(q.t!=='多选'&&s.mode==='practice')record(q)
  save();render()
 }
 function submitOne(){
- const q=current();if(!normal(s.ans[q.id]))return reveal()
+ const q=current();if(s.mode!=='practice'||s.done[q.id]||!normal(s.ans[q.id]))return
  record(q);save();render()
 }
 function reveal(){modal('查看答案？','本题将按当前作答判分，空白答案会记入错题本。','确认查看',()=>{record(current());save();render()})}
@@ -289,7 +296,7 @@ document.addEventListener('keydown',e=>{
  if(view!==4)return
  const k=e.key.toUpperCase()
  if(e.key==='Enter'&&e.target.matches('button'))return;
- if(e.key==='Enter'){e.preventDefault();if(s.mode==='practice'&&!s.done[current().id]&&['多选','填空'].includes(current().t))submitOne();else forward()}
+ if(e.key==='Enter'){e.preventDefault();if(s.mode==='practice'&&!s.done[current().id])submitOne();else forward()}
  else if(k==='ARROWLEFT'||k==='ARROWRIGHT'){e.preventDefault();jump(s.i+(k==='ARROWLEFT'?-1:1))}
  else if(/^[ABCD1-4]$/.test(k))choose(letters[+k-1]||k)
 })
@@ -1698,7 +1705,7 @@ if(db.exam){s=db.exam;openSession()}else home()
           <div class="options-list" id="optionsList"></div>
 
           <div class="multi-submit-wrap hidden" id="multiSubmitWrap">
-            <button class="btn-primary" id="multiSubmitBtn" onclick="submitMultiAnswer()">确认提交</button>
+            <button class="btn-primary" id="multiSubmitBtn" onclick="submitPracticeAnswer()">提交答案</button>
           </div>
 
           <button class="mini-pill" id="peek" onclick="peekAnswer()">查看答案 · 加入错题本</button><div class="answer-feedback hidden" id="answerFeedback">
@@ -2075,7 +2082,7 @@ if(db.exam){s=db.exam;openSession()}else home()
 
     function loadStore() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = studyAccount.read(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           store = {
@@ -2097,7 +2104,7 @@ if(db.exam){s=db.exam;openSession()}else home()
 
     function saveStore() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        studyAccount.save(STORAGE_KEY, JSON.stringify(store));
       } catch (e) {
         console.error("保存本地存储失败", e);
       }
@@ -2426,10 +2433,10 @@ if(db.exam){s=db.exam;openSession()}else home()
         `;
       }).join("");
 
-      // 多选题确认提交按钮
-      const showMultiSubmit = !isExamActive && !session.isRecite && q.type === "multi" && !ansState.submitted;
-      document.getElementById("multiSubmitWrap").classList.toggle("hidden", !showMultiSubmit);
-      if (showMultiSubmit) {
+      // 练习题确认提交按钮
+      const showPracticeSubmit = !isExamActive && !session.isRecite && !ansState.submitted;
+      document.getElementById("multiSubmitWrap").classList.toggle("hidden", !showPracticeSubmit);
+      if (showPracticeSubmit) {
         document.getElementById("multiSubmitBtn").disabled = ansState.selected.length === 0;
       }
 
@@ -2460,6 +2467,7 @@ if(db.exam){s=db.exam;openSession()}else home()
       // 上一题 / 下一题按钮状态
       document.getElementById("prevBtn").disabled = session.index === 0;
       const nextBtn = document.getElementById("nextBtn");
+      nextBtn.classList.toggle("hidden", showPracticeSubmit);
       if (session.index === session.list.length - 1) {
         nextBtn.innerHTML = isExamActive ? `交卷` : `结束练习`;
       } else {
@@ -2482,12 +2490,8 @@ if(db.exam){s=db.exam;openSession()}else home()
       if (q.type === "single") {
         state.selected = [key];
         session.answers[session.index] = state;
-        if (!isExamActive) {
-          evaluatePracticeAnswer();
-        } else {
-          renderQuestion();
-          renderSheet();
-        }
+        renderQuestion();
+        renderSheet();
       } else {
         // 多选题切换选中
         if (state.selected.includes(key)) {
@@ -2501,7 +2505,8 @@ if(db.exam){s=db.exam;openSession()}else home()
       }
     }
 
-    function submitMultiAnswer() {
+    function submitPracticeAnswer() {
+      if (session.isRecite || session.mode === "exam") return;
       const state = session.answers[session.index];
       if (!state || state.selected.length === 0 || state.submitted) return;
       evaluatePracticeAnswer();
@@ -2871,8 +2876,8 @@ if(db.exam){s=db.exam;openSession()}else home()
         const q = session.list[session.index];
         const st = session.answers[session.index];
         const isExamActive = session.mode === "exam" && !session.examSubmitted;
-        if (!isExamActive && !session.isRecite && q.type === "multi" && st && st.selected.length > 0 && !st.submitted) {
-          submitMultiAnswer();
+        if (!isExamActive && !session.isRecite && !st?.submitted) {
+          submitPracticeAnswer();
         } else {
           nextQuestion();
         }
@@ -2891,14 +2896,108 @@ if(db.exam){s=db.exam;openSession()}else home()
   </script>
 </template>
 <script>
-(()=>{
+const studyAccount=(()=>{
+ const enabled=document.documentElement.dataset.accounts==='on'
+ let me=null,records={},pending=Promise.resolve(),failure='',saving=0
+ const keys=['zhiyu-ai-v1','xsx_exam_system_v1']
+ async function post(action,body={}){
+  const res=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:action==='save'})
+  if(!res.ok)throw Error(({401:'用户名或密码不正确',409:'该用户名已被使用',429:'操作频繁，请稍后再试'})[res.status]||'请检查输入或服务状态')
+  return res.json()
+ }
+ const state=()=>{
+  const text=document.querySelector('#syncState')
+  if(text)text.textContent=failure|| (saving?'保存中…':'已连接本机数据库')
+ }
+ function read(key){
+  if(!me||!keys.includes(key))return localStorage.getItem(key)
+  return JSON.stringify(records[key]?.data||null)
+ }
+ function save(course,raw){
+  if(!me)return localStorage.setItem(course,raw)
+  const entry=records[course]??={rev:0}
+  if(JSON.stringify(entry.data)===raw)return
+  entry.data=JSON.parse(raw)
+  saving++;state()
+  pending=pending.then(async()=>{
+   if(failure)return
+   const response=await post('save',{uid:me.id,course,rev:entry.rev,data:JSON.parse(raw)})
+   entry.rev=response.rev
+  }).catch(()=>{failure='保存失败，请检查服务、登录状态或其他标签页。刷新会丢失未保存内容。'}).finally(()=>{saving--;state()})
+ }
+ async function start(){
+  if(enabled){
+   try{const response=await fetch('/api/me',{cache:'no-store'});if(!response.ok)throw Error();const info=await response.json();me=info.user;records=info.records}
+   catch{document.body.textContent='暂时无法读取账号记录，请检查本机服务后刷新。';return false}
+  }
+  window.addEventListener('hashchange',async()=>{await pending;if(!failure||confirm(failure+' 仍要离开吗？'))location.reload()})
+  window.addEventListener('beforeunload',event=>{if(saving||failure){event.preventDefault();event.returnValue=''}})
+  return true
+ }
+ function panel(){
+  const link=document.querySelector('#accountLink')
+  link.textContent=me?me.name:'登录'
+  link.href='#login'
+  if(me)document.querySelector('footer span').textContent='记录保存在本机数据库 · '+me.name
+  if(location.hash!=='#login')return false
+  document.title='学习账号 · 知屿书院'
+  document.querySelector('main').innerHTML=`<section class="account"><div class="ink"></div><div class="loginbox">
+  <div class="kicker">知屿书院</div><h1>${me?'我的账号':'登录书院'}</h1>
+  <p id="accountHint"></p>
+  <form id="auth" hidden><label>用户名<input name="username" autocomplete="username" required minlength="2" maxlength="24" placeholder="2–24 位中英文、数字、下划线或短横线"></label>
+  <label>密码<input name="password" type="password" required minlength="12" maxlength="128" placeholder="至少 12 个字符" autocomplete="current-password"></label>
+  <button class="enter" type="submit">登录</button><button type="button" class="continue" id="switch">注册新账号</button></form>
+  <div id="accountActions"></div><p role="status" id="accountError"></p>
+  <a href="#home">← 返回书院</a></div></section>`
+  const hint=document.querySelector('#accountHint'),actions=document.querySelector('#accountActions'),error=document.querySelector('#accountError')
+  if(!enabled){
+   hint.textContent='当前静态版支持访客练习，记录保存在此浏览器。账号登录需要启动本机账号服务。'
+   if(location.protocol==='file:')actions.innerHTML='<a class="enter" href="http://127.0.0.1:8787/#login">打开本机登录页</a>'
+   return true
+  }
+  if(me){
+   hint.textContent=me.name+' · 学习记录保存在这台电脑的数据库中。'
+   actions.innerHTML='<button class="enter" id="logout">退出登录</button>'
+   document.querySelector('#logout').onclick=async()=>{try{await post('logout');location.hash='home'}catch{error.textContent='退出失败，请检查服务'}}
+   return true
+  }
+  const form=document.querySelector('#auth'),toggle=document.querySelector('#switch'),submit=form.querySelector('button')
+  let register=false
+  hint.textContent='登录后可在这台电脑恢复学习记录。访客记录独立保存。'
+  form.hidden=false
+  toggle.onclick=()=>{
+   register=!register;error.textContent=''
+   submit.textContent=register?'注册并登录':'登录'
+   document.querySelector('h1').textContent=register?'注册账号':'登录书院'
+   toggle.textContent=register?'已有账号，去登录':'注册新账号'
+   form.password.autocomplete=register?'new-password':'current-password'
+  }
+  form.onsubmit=async e=>{
+   e.preventDefault();error.textContent='';submit.disabled=toggle.disabled=true
+   try{await post(register?'register':'login',{name:form.username.value.trim(),password:form.password.value});location.hash='home'}
+   catch(err){error.textContent=err.message;submit.disabled=toggle.disabled=false}
+  }
+  return true
+ }
+ function status(){
+  if(!me)return
+  const tag=document.createElement('div')
+  tag.id='syncState';tag.style.cssText='font-size:13px;text-align:center;padding:4px;background:var(--card,var(--bg-card));color:inherit'
+  tag.setAttribute('role','status')
+  document.querySelector('header').after(tag);state()
+ }
+ return {start,panel,read,save,status}
+})()
+
+;(async()=>{
+ if(!await studyAccount.start())return
  const route=location.hash.slice(1)
  const courses=[
  {id:'ai',name:'人工智能导论',volume:'卷一',color:'#254b46',key:'zhiyu-ai-v1',total:178,scope:'5 个专题',detail:'逐题解析'},
  {id:'xsx',name:'新思想',volume:'卷二',color:'#883e32',key:'xsx_exam_system_v1',total:181,scope:'导论及 17 章',detail:'单选与多选'}
  ]
  const course=courses.find(c=>c.id===route)
- window.addEventListener('hashchange',()=>location.reload())
+
  if(course){
    const fragment=document.getElementById(route).content.cloneNode(true)
    const source=fragment.querySelector('script:not([type])')
@@ -2909,6 +3008,7 @@ if(db.exam){s=db.exam;openSession()}else home()
    document.title='知屿书院 · '+course.name
    document.body.replaceChildren(fragment)
    document.body.append(script)
+   studyAccount.status()
    let quick=false
    try{quick=sessionStorage.getItem('zhiyu-open')===route;sessionStorage.removeItem('zhiyu-open')}catch{}
    if(quick){
@@ -2918,7 +3018,7 @@ if(db.exam){s=db.exam;openSession()}else home()
    return
  }
  const el=s=>document.querySelector(s)
- function read(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
+ function read(k){try{return JSON.parse(studyAccount.read(k))||{}}catch{return {}}}
  function theme(night){
    document.body.classList.toggle('dark',night)
    el('#theme').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(night?'M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4':'M20 15A9 9 0 0 1 9 3A9 9 0 1 0 20 15Z')+'"/></svg>'+(night?'日间':'夜间')
@@ -2927,6 +3027,7 @@ if(db.exam){s=db.exam;openSession()}else home()
  el('#theme').onclick=()=>{const dark=!document.body.classList.contains('dark')
    theme(dark)
    try{localStorage.setItem('zhiyu-library',JSON.stringify({dark}))}catch{}}
+ if(studyAccount.panel())return
  function render(){
    let done=0,total=0
    el('#courses').innerHTML=courses.map(c=>{

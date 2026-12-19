@@ -158,12 +158,12 @@ function render(){
  ${show?`<div class="explain"><b style="color:var(--${read?'accent':ok?'green':'red'})">${read?'参考答案':ok?'回答正确':a?'回答有误':'未作答'}　${read?'':'你的答案 '+esc(answer(q,a))+'　正确答案 '}${answer(q,q.a)}</b><p><strong>解析</strong>　${esc(q.e)}</p></div>`:''}
  <div class="row foot"><button class="pill" onclick="jump(${s.i-1})" ${s.i?'':'disabled'}>上一题</button>
  ${!show&&!ex?'<button class="link" onclick="reveal()">查看答案</button>':''}
- ${!show&&!ex&&['多选','填空'].includes(q.t)?'<button class="primary" onclick="submitOne()">提交答案</button>':`<button class="primary" onclick="forward()">${last?(ex?'交卷':review?'返回成绩':'完成练习'):'下一题 →'}</button>`}</div></section>
+ ${!show&&!ex?`<button id="submitOneBtn" class="primary" onclick="submitOne()" ${normal(a)?'':'disabled'}>提交答案</button>`:`<button class="primary" onclick="forward()">${last?(ex?'交卷':review?'返回成绩':'完成练习'):'下一题 →'}</button>`}</div></section>
  <aside class="box pad"><div class="row heading" style="margin-top:0"><h3>答题卡</h3><small id="amount">${read?'浏览至 '+(s.i+1):'已答 '+count} / ${s.ids.length}</small></div>
  <div class="bar"><i id="progress" style="width:${pct(read?s.i+1:count,s.ids.length)}%"></i></div>
  <div class="sheet">${s.ids.map((x,i)=>`<button class="${s.done[x]?(correct(Q(x),s.ans[x])?'good':'bad'):normal(s.ans[x])?'picked':''} ${i===s.i?'current':''}" onclick="jump(${i})">${i+1}</button>`).join('')}</div>
- <small>${ex?'紫色表示已填答，交卷后显示答案。':read?'点击题号切换题目。':'绿色为答对，红色为答错。'}</small><div class="note">1–4 选择　← → 切题<br>Enter 提交或继续</div></aside></div>`
- if($('#fill')){$('#fill').value=read?q.a:a;$('#fill').oninput=e=>{s.ans[id]=e.target.value;save();if(ex){const n=s.ids.filter(x=>normal(s.ans[x])).length;$('#amount').textContent='已答 '+n+' / '+s.ids.length;$('#progress').style.width=pct(n,s.ids.length)+'%';$('.current').classList.toggle('picked',!!normal(s.ans[id]))}}}
+ <small>${ex?'标色表示已填答，交卷后显示答案。':read?'点击题号切换题目。':'选好后提交，绿色为答对，红色为答错。'}</small><div class="note">1–4 选择　← → 切题<br>Enter 提交或继续</div></aside></div>`
+ if($('#fill')){$('#fill').value=read?q.a:a;$('#fill').oninput=e=>{s.ans[id]=e.target.value;if($('#submitOneBtn'))$('#submitOneBtn').disabled=!normal(s.ans[id]);save();if(ex){const n=s.ids.filter(x=>normal(s.ans[x])).length;$('#amount').textContent='已答 '+n+' / '+s.ids.length;$('#progress').style.width=pct(n,s.ids.length)+'%';$('.current').classList.toggle('picked',!!normal(s.ans[id]))}}}
  const box=$('.sheet'),btn=$('.current');box.scrollTop=btn.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/2
  if(ex)tick()
 }
@@ -172,11 +172,10 @@ function choose(k){
  const q=current();if(s.done[q.id]||s.mode==='read'||!q.o[letters.indexOf(k)])return
  const a=s.ans[q.id]||''
  s.ans[q.id]=q.t==='多选'?(a.includes(k)?a.replace(k,''):[...a,k].sort().join('')):k
- if(q.t!=='多选'&&s.mode==='practice')record(q)
  save();render()
 }
 function submitOne(){
- const q=current();if(!normal(s.ans[q.id]))return reveal()
+ const q=current();if(s.mode!=='practice'||s.done[q.id]||!normal(s.ans[q.id]))return
  record(q);save();render()
 }
 function reveal(){modal('查看答案？','本题将按当前作答判分，空白答案会记入错题本。','确认查看',()=>{record(current());save();render()})}
@@ -198,7 +197,7 @@ document.addEventListener('keydown',e=>{
  if(view!==4)return
  const k=e.key.toUpperCase()
  if(e.key==='Enter'&&e.target.matches('button'))return;
- if(e.key==='Enter'){e.preventDefault();if(s.mode==='practice'&&!s.done[current().id]&&['多选','填空'].includes(current().t))submitOne();else forward()}
+ if(e.key==='Enter'){e.preventDefault();if(s.mode==='practice'&&!s.done[current().id])submitOne();else forward()}
  else if(k==='ARROWLEFT'||k==='ARROWRIGHT'){e.preventDefault();jump(s.i+(k==='ARROWLEFT'?-1:1))}
  else if(/^[ABCD1-4]$/.test(k))choose(letters[+k-1]||k)
 })

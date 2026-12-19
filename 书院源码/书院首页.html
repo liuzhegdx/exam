@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head>
+<html lang="zh-CN" data-accounts="off"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>知屿书院 · 我的课程</title>
 <style>
@@ -62,11 +62,19 @@ footer{margin-top:42px;border-top:1px solid var(--line);justify-content:space-be
 @media(max-width:840px){#courses{grid-template-columns:1fr;gap:15px}.course{gap:26px}.wrap,main{max-width:660px}.wrap{height:62px}.intro{padding:34px 0 24px}.ink{height:86%;right:-18%;opacity:.32}.verse{top:18px;right:5%;font-size:17px}.stats{font-size:13px;gap:14px}.stats strong{font-size:19px}.stats span+span{padding-left:14px}.head{margin:20px 0 17px}h2{font-size:20px}.tools{gap:12px}.brand{font-size:22px}.wrap>.small{display:none}footer{margin-top:26px;gap:10px;flex-wrap:wrap}}
 @media(max-width:480px){.wrap,main{padding:0 15px}.course{padding:20px 14px;gap:18px}.cover{width:92px;height:151px}.label{font-size:15px;line-height:23px;letter-spacing:1px;top:9px;right:9px;padding:6px 0}.volume{left:18px;font-size:11px}.binding{left:8px}.binding i{width:9px;margin-left:-8px}.stats{gap:10px}.stats span+span{padding-left:10px}.meta,small,footer{font-size:12px}.meta{margin:3px 0 13px}.bottom{margin-top:13px;font-size:13px}.enter{padding:8px 11px}.title{font-size:13px}h3{font-size:21px}h1{font-size:38px}.track{margin:4px 0 5px}.kicker{font-size:13px}}
 @media(max-width:355px){.course{gap:11px;padding:16px 10px}.cover{width:79px}.enter{padding:7px}.stats{font-size:12px;gap:6px}.stats span+span{padding-left:6px}h3{font-size:18px}}
+
+#accountLink{font-size:14px;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account{isolation:isolate;position:relative;padding:clamp(24px,7vw,80px) 0;overflow:hidden}
+.loginbox{margin:auto;max-width:440px;background:var(--card);border:1px solid var(--line);padding:clamp(20px,4vw,40px);box-shadow:0 12px 40px #3328110d}
+.loginbox h1{font-size:34px}.loginbox p,.loginbox a{font-size:14px}.loginbox p{color:var(--muted);margin:12px 0}
+.loginbox label{display:block;margin:16px 0}.loginbox input{display:block;width:100%;margin-top:5px;border:1px solid var(--line);background:var(--paper);color:inherit;padding:12px;font:inherit;outline-color:var(--red)}
+.loginbox .enter{display:block;text-align:center;width:100%;margin:22px 0 15px}
+.loginbox #accountError{color:var(--red)}
 </style></head>
 <body>
 <!-- 墨色纹理 -->
 <header><div class="wrap"><div class="brand"><span class="seal">學</span>知屿</div><span class="small">个人学习书院</span>
-<div class="tools"><button id="theme"></button></div></div></header>
+<div class="tools"><a id="accountLink" href="#login">登录</a><button id="theme"></button></div></div></header>
 <main>
 <section class="intro"><div class="ink"></div><div class="verse" aria-hidden="true">学而时习之<b>知屿</b></div>
 <div class="kicker">个人研习录</div><h1>知屿书院</h1><div class="stats"></div></section>
@@ -76,14 +84,16 @@ footer{margin-top:42px;border-top:1px solid var(--line);justify-content:space-be
 </main>
 <!-- 课程模板 -->
 <script>
-(()=>{
+/* 账号模块 */
+;(async()=>{
+ if(!await studyAccount.start())return
  const route=location.hash.slice(1)
  const courses=[
  {id:'ai',name:'人工智能导论',volume:'卷一',color:'#254b46',key:'zhiyu-ai-v1',total:178,scope:'5 个专题',detail:'逐题解析'},
  {id:'xsx',name:'新思想',volume:'卷二',color:'#883e32',key:'xsx_exam_system_v1',total:181,scope:'导论及 17 章',detail:'单选与多选'}
  ]
  const course=courses.find(c=>c.id===route)
- window.addEventListener('hashchange',()=>location.reload())
+
  if(course){
    const fragment=document.getElementById(route).content.cloneNode(true)
    const source=fragment.querySelector('script:not([type])')
@@ -94,6 +104,7 @@ footer{margin-top:42px;border-top:1px solid var(--line);justify-content:space-be
    document.title='知屿书院 · '+course.name
    document.body.replaceChildren(fragment)
    document.body.append(script)
+   studyAccount.status()
    let quick=false
    try{quick=sessionStorage.getItem('zhiyu-open')===route;sessionStorage.removeItem('zhiyu-open')}catch{}
    if(quick){
@@ -103,7 +114,7 @@ footer{margin-top:42px;border-top:1px solid var(--line);justify-content:space-be
    return
  }
  const el=s=>document.querySelector(s)
- function read(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
+ function read(k){try{return JSON.parse(studyAccount.read(k))||{}}catch{return {}}}
  function theme(night){
    document.body.classList.toggle('dark',night)
    el('#theme').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(night?'M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4':'M20 15A9 9 0 0 1 9 3A9 9 0 1 0 20 15Z')+'"/></svg>'+(night?'日间':'夜间')
@@ -112,6 +123,7 @@ footer{margin-top:42px;border-top:1px solid var(--line);justify-content:space-be
  el('#theme').onclick=()=>{const dark=!document.body.classList.contains('dark')
    theme(dark)
    try{localStorage.setItem('zhiyu-library',JSON.stringify({dark}))}catch{}}
+ if(studyAccount.panel())return
  function render(){
    let done=0,total=0
    el('#courses').innerHTML=courses.map(c=>{

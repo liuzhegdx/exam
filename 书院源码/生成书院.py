@@ -6,6 +6,9 @@ root=here.parent
 ai=(root/'人工智能导论.html').read_text()
 xsx=(root/'新思想.html').read_text()
 home=(here/'书院首页.html').read_text()
+home=home.replace('/* 账号模块 */',(here/'账号.js').read_text())
+ai=ai.replace('localStorage.getItem(key)','studyAccount.read(key)').replace('localStorage.setItem(key,','studyAccount.save(key,')
+xsx=xsx.replace('localStorage.getItem(STORAGE_KEY)','studyAccount.read(STORAGE_KEY)').replace('localStorage.setItem(STORAGE_KEY,','studyAccount.save(STORAGE_KEY,')
 assert xsx.count('{ ch:')==181 and ai.count('"id":')==178
 def template(name,source,extra):
     style=source.split('<style>',1)[1].split('</style>',1)[0]

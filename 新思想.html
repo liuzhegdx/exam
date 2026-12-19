@@ -1398,7 +1398,7 @@
           <div class="options-list" id="optionsList"></div>
 
           <div class="multi-submit-wrap hidden" id="multiSubmitWrap">
-            <button class="btn-primary" id="multiSubmitBtn" onclick="submitMultiAnswer()">确认提交</button>
+            <button class="btn-primary" id="multiSubmitBtn" onclick="submitPracticeAnswer()">提交答案</button>
           </div>
 
           <button class="mini-pill" id="peek" onclick="peekAnswer()">查看答案 · 加入错题本</button><div class="answer-feedback hidden" id="answerFeedback">
@@ -2125,10 +2125,10 @@
         `;
       }).join("");
 
-      // 多选题确认提交按钮
-      const showMultiSubmit = !isExamActive && !session.isRecite && q.type === "multi" && !ansState.submitted;
-      document.getElementById("multiSubmitWrap").classList.toggle("hidden", !showMultiSubmit);
-      if (showMultiSubmit) {
+      // 练习题确认提交按钮
+      const showPracticeSubmit = !isExamActive && !session.isRecite && !ansState.submitted;
+      document.getElementById("multiSubmitWrap").classList.toggle("hidden", !showPracticeSubmit);
+      if (showPracticeSubmit) {
         document.getElementById("multiSubmitBtn").disabled = ansState.selected.length === 0;
       }
 
@@ -2159,6 +2159,7 @@
       // 上一题 / 下一题按钮状态
       document.getElementById("prevBtn").disabled = session.index === 0;
       const nextBtn = document.getElementById("nextBtn");
+      nextBtn.classList.toggle("hidden", showPracticeSubmit);
       if (session.index === session.list.length - 1) {
         nextBtn.innerHTML = isExamActive ? `交卷` : `结束练习`;
       } else {
@@ -2181,12 +2182,8 @@
       if (q.type === "single") {
         state.selected = [key];
         session.answers[session.index] = state;
-        if (!isExamActive) {
-          evaluatePracticeAnswer();
-        } else {
-          renderQuestion();
-          renderSheet();
-        }
+        renderQuestion();
+        renderSheet();
       } else {
         // 多选题切换选中
         if (state.selected.includes(key)) {
@@ -2200,7 +2197,8 @@
       }
     }
 
-    function submitMultiAnswer() {
+    function submitPracticeAnswer() {
+      if (session.isRecite || session.mode === "exam") return;
       const state = session.answers[session.index];
       if (!state || state.selected.length === 0 || state.submitted) return;
       evaluatePracticeAnswer();
@@ -2565,8 +2563,8 @@
         const q = session.list[session.index];
         const st = session.answers[session.index];
         const isExamActive = session.mode === "exam" && !session.examSubmitted;
-        if (!isExamActive && !session.isRecite && q.type === "multi" && st && st.selected.length > 0 && !st.submitted) {
-          submitMultiAnswer();
+        if (!isExamActive && !session.isRecite && !st?.submitted) {
+          submitPracticeAnswer();
         } else {
           nextQuestion();
         }
